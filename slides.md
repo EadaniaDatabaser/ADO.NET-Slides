@@ -941,7 +941,7 @@ Visual Studio kan automatisk kopiere databasefilen til outputmappen ved build.
 <SectionTitle class="text-teal-300 mb-1">Visual Studio</SectionTitle>
 
 <img
-  src="/images/copyIfNewer.png"
+  src="/public/images/copyIfNewer.png"
   class="max-h-[200px] w-auto object-contain mx-auto rounded"
 />
 
