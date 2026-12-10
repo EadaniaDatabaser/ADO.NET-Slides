@@ -1462,6 +1462,7 @@ Before first row
 </Callout>
 
 
+
 ---
 layout: default
 ---
@@ -1480,32 +1481,42 @@ layout: default
 
 <SectionTitle class="text-purple-300 text-sm mb-2">Result Set</SectionTitle>
 
-<div class="grid grid-cols-[24px_1fr_1fr] gap-1 text-center text-sm">
+<div class="relative pl-[28px]">
 
-<div></div>
-<div class="bg-teal-900/60 p-1 font-semibold">Name</div>
-<div class="bg-teal-900/60 p-1 font-semibold">Level</div>
+<div
+    v-motion
+    :initial="{ y: 0 }"
+    :click-1="{ y: 32 }"
+    :click-2="{ y: 64 }"
+    :click-3="{ y: 96 }"
+    :click-4="{ y: 128 }"
+    class="absolute left-0 top-[32px] h-[32px] flex items-center text-teal-300"
+>
+    ➜
+</div>
 
-<div v-click.hide="1" class="text-teal-300">➜</div>
-<div class="col-span-2 border border-dashed border-slate-600 text-slate-400 p-1">
+<div class="grid grid-cols-2 text-center text-sm">
+
+<div class="h-[32px] flex items-center justify-center bg-teal-900/60 border border-slate-900 font-semibold">Name</div>
+<div class="h-[32px] flex items-center justify-center bg-teal-900/60 border border-slate-900 font-semibold">Level</div>
+
+<div class="col-span-2 h-[32px] flex items-center justify-center border border-dashed border-slate-600 text-slate-400">
 Before first row
 </div>
 
-<div v-click="[1, 2]" class="text-teal-300">➜</div>
-<div class="bg-slate-800 p-1">Arin</div>
-<div class="bg-slate-800 p-1">1</div>
+<div class="h-[32px] flex items-center justify-center bg-slate-800 border border-slate-900">Arin</div>
+<div class="h-[32px] flex items-center justify-center bg-slate-800 border border-slate-900">1</div>
 
-<div v-click="[2, 3]" class="text-teal-300">➜</div>
-<div class="bg-slate-800 p-1">Bera</div>
-<div class="bg-slate-800 p-1">2</div>
+<div class="h-[32px] flex items-center justify-center bg-slate-800 border border-slate-900">Bera</div>
+<div class="h-[32px] flex items-center justify-center bg-slate-800 border border-slate-900">2</div>
 
-<div v-click="[3, 4]" class="text-teal-300">➜</div>
-<div class="bg-slate-800 p-1">Cato</div>
-<div class="bg-slate-800 p-1">3</div>
+<div class="h-[32px] flex items-center justify-center bg-slate-800 border border-slate-900">Cato</div>
+<div class="h-[32px] flex items-center justify-center bg-slate-800 border border-slate-900">3</div>
 
-<div v-click="4" class="text-red-400">➜</div>
-<div class="col-span-2 border border-dashed border-slate-600 text-slate-400 p-1">
+<div class="col-span-2 h-[32px] flex items-center justify-center border border-dashed border-slate-600 text-slate-400">
 End of result set
+</div>
+
 </div>
 
 </div>
@@ -1520,7 +1531,7 @@ End of result set
 
 <SectionTitle class="text-teal-300 text-sm mb-2">Method Calls</SectionTitle>
 
-<div class="grid grid-cols-[1.3fr_0.7fr_1fr] gap-1 text-xs">
+<div class="grid grid-cols-[1.3fr_0.7fr_1fr] gap-px text-xs">
 
 <div class="bg-slate-700 p-2 font-semibold">Method</div>
 <div class="bg-slate-700 p-2 font-semibold">Return</div>
@@ -1555,6 +1566,8 @@ End of result set
 
 </Callout>
 
+
+
 ---
 layout: default
 ---
@@ -1573,16 +1586,17 @@ layout: default
 
 <SectionTitle class="text-purple-300 mb-2">Current Row</SectionTitle>
 
-| Column Index | 0 | 1 |
+| Column Index | <span v-mark.circle.teal="1">0</span> | <span v-mark.circle.purple="2">1</span> |
 |---|---|---|
 | Column Name | Name | Level |
-| Value | Arin | 1 |
+| Value | <span v-mark.underline.teal="1">Arin</span> | <span v-mark.underline.purple="2">1</span> |
 
 <div class="mt-3 bg-slate-800/60 border border-slate-600 rounded-lg p-3 text-sm">
 
 <SectionTitle class="text-teal-300">Column Index</SectionTitle>
 
-Kolonneindekset starter ved 0 og følger kolonnernes rækkefølge i resultatsættet.
+- Kolonneindekset starter ved 0.
+- Indekset følger kolonnernes rækkefølge i resultatsættet.
 
 </div>
 
@@ -1592,18 +1606,18 @@ Kolonneindekset starter ved 0 og følger kolonnernes rækkefølge i resultatsæt
 
 <SectionTitle class="text-teal-300 mb-1">Indexer</SectionTitle>
 
-```csharp
+```csharp {all|1|2|all}
 object name = reader[0];
 object level = reader[1];
 ```
 
 <div class="text-sm">
 
-Returnerer kolonneværdierne som `object`.
+- Returnerer kolonneværdierne som `object`.
 
 </div>
 
-<div v-click="1" class="mt-3">
+<div v-click="3" class="mt-3">
 
 <SectionTitle class="text-teal-300 mb-1">Typed Getters</SectionTitle>
 
@@ -1614,7 +1628,7 @@ int level = reader.GetInt32(1);
 
 <div class="text-sm">
 
-Returnerer værdierne som specifikke C#-datatyper.
+- Returnerer værdierne som specifikke C#-datatyper.
 
 </div>
 
@@ -1624,11 +1638,13 @@ Returnerer værdierne som specifikke C#-datatyper.
 
 </CardGrid>
 
-<Callout v-click="1" class="mt-2 bg-teal-900/20 border-teal-400 px-3 py-2 text-sm">
+<Callout v-click="3" class="mt-2 bg-teal-900/20 border-teal-400 px-3 py-2 text-sm">
 
-Med typespecifikke metoder kan vi anvende værdierne direkte i programmet uden selv at skulle konvertere dem fra object.
+- Indexer og Typed Getters er alternative måder at aflæse kolonneværdier på.
+- Typed Getters returnerer værdierne med den ønskede C#-datatype.
 
 </Callout>
+
 
 ---
 layout: default
