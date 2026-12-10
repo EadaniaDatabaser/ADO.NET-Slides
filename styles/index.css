@@ -1,0 +1,156 @@
+/* ========================================
+   Design Tokens
+   ======================================== */
+
+:root {
+    /* Backgrounds */
+    --slide-bg: #111111;
+    --surface-bg: #1c1c1c;
+    --code-bg: #1e1e1e;
+
+    /* Text */
+    --text-primary: #ededed;
+    --text-secondary: #a3a3a3;
+
+    /* Accent colors */
+    --accent-blue: #93c5fd;
+    --accent-teal: #5eead4;
+    --accent-purple: #d8b4fe;
+    --accent-amber: #fcd34d;
+    --accent-red: #fca5a5;
+    --accent-green: #86efac;
+
+    /* Borders */
+    --border-color: #363636;
+    --border-radius: 8px;
+
+    /* Typography */
+    --font-family: 'Inter', Arial, sans-serif;
+    --font-size-base: 18px;
+    --font-size-title: 36px;
+    --font-family-code: 'JetBrains Mono', Consolas, monospace;
+}
+
+
+/* ========================================
+   Slide Layout
+   ======================================== */
+
+.slidev-layout {
+    background: var(--slide-bg);
+    color: var(--text-primary);
+
+    font-family: var(--font-family);
+    font-size: var(--font-size-base);
+}
+
+
+/* ========================================
+   Typography
+   ======================================== */
+
+.slidev-layout h1 {
+    color: var(--accent-blue);
+    font-size: var(--font-size-title);
+    font-weight: 650;
+}
+
+.slidev-layout h2 {
+    color: var(--accent-teal);
+}
+
+.slidev-layout h3 {
+    color: var(--accent-purple);
+}
+
+.slidev-layout p {
+    line-height: 1.4;
+    margin: 10px 0;
+}
+
+
+/* ========================================
+   Semantic Text Colors
+   ======================================== */
+
+.text-primary {
+    color: var(--text-primary);
+}
+
+.text-secondary {
+    color: var(--text-secondary);
+}
+
+.accent-blue {
+    color: var(--accent-blue);
+}
+
+.accent-teal {
+    color: var(--accent-teal);
+}
+
+.accent-purple {
+    color: var(--accent-purple);
+}
+
+.accent-amber {
+    color: var(--accent-amber);
+}
+
+.accent-red {
+    color: var(--accent-red);
+}
+
+.accent-green {
+    color: var(--accent-green);
+}
+.slidev-layout code {
+    font-family: var(--font-family-code);
+}
+
+/* ========================================
+   Semantic Components
+   ======================================== */
+
+.info-box {
+    background: var(--surface-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--border-radius);
+}
+
+.section-title {
+    color: var(--accent-teal);
+    font-weight: 600;
+}
+
+.callout {
+    background: rgb(19 78 74 / 20%);
+    border-left: 4px solid #2dd4bf;
+    border-radius: 0 var(--border-radius)
+                     var(--border-radius) 0;
+}
+
+.callout-warning {
+    background: rgb(120 53 15 / 20%);
+    border-left: 4px solid #fbbf24;
+    border-radius: 0 var(--border-radius)
+                     var(--border-radius) 0;
+}
+
+.callout-error {
+    background: rgb(127 29 29 / 20%);
+    border-left: 4px solid #f87171;
+    border-radius: 0 var(--border-radius)
+                     var(--border-radius) 0;
+}
+
+
+/* ========================================
+   PDF Export
+   ======================================== */
+
+@media print {
+    .slidev-code .line.slidev-code-dishonored.dishonored {
+        opacity: 1 !important;
+    }
+}
