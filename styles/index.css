@@ -25,9 +25,10 @@
     --border-radius: 8px;
 
     /* Typography */
-    --font-family: 'Segoe UI', Arial, sans-serif;
+    --font-family: 'Inter', Arial, sans-serif;
     --font-size-base: 18px;
     --font-size-title: 36px;
+    --font-family-code: 'JetBrains Mono', Consolas, monospace;
 }
 
 
@@ -103,7 +104,9 @@
 .accent-green {
     color: var(--accent-green);
 }
-
+.slidev-layout code {
+    font-family: var(--font-family-code);
+}
 
 /* ========================================
    Semantic Components
