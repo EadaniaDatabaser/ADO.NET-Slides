@@ -15,7 +15,7 @@ selectable: true
 
 <div class="text-teal-300">
 
-## ADO.NET og Repository Pattern
+## ADO.net Databaseadgang, SQL Parameters, CRUD og Data Mapping.
 
 </div>
 

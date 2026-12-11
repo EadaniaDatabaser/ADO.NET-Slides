@@ -2,11 +2,19 @@
   "name": "test",
   "type": "module",
   "private": true,
-  "scripts": {
-    "build": "slidev build",
-    "dev": "slidev --open",
-    "export": "slidev export"
-  },
+"scripts": {
+    "dev": "slidev ADOnet-day1.md --open",
+    "dev:day1": "slidev ADOnet-day1.md --open",
+    "dev:day2": "slidev ADOnet-day2.md --open",
+    "clean": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build:day1": "slidev build ADOnet-day1.md --base /ADO.NET-Slides/day1/ --out dist/day1",
+    "build:day2": "slidev build ADOnet-day2.md --base /ADO.NET-Slides/day2/ --out dist/day2",
+    "build:landing": "node -e \"require('node:fs').mkdirSync('dist', { recursive: true }); require('node:fs').copyFileSync('landing/index.html', 'dist/index.html')\"",
+    "build": "npm run clean && npm run build:day1 && npm run build:day2 && npm run build:landing",
+    "preview": "vite preview --base /ADO.NET-Slides/",
+    "export:day1": "slidev export ADOnet-day1.md",
+    "export:day2": "slidev export ADOnet-day2.md"
+},
   "dependencies": {
     "@slidev/cli": "^53.2.1",
     "@slidev/theme-default": "latest",

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Databaseprogrammering – ADO.NET</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --background: #111111;
+            --surface: #1c1c1c;
+            --border: #363636;
+            --text: #ededed;
+            --secondary: #a3a3a3;
+            --blue: #93c5fd;
+            --teal: #5eead4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+
+        main {
+            max-width: 900px;
+            margin: 60px auto;
+            padding: 24px;
+        }
+
+        h1 {
+            color: var(--blue);
+            font-size: 36px;
+            margin: 12px 0;
+        }
+
+        h2 {
+            color: var(--teal);
+            font-size: 22px;
+            margin: 8px 0;
+        }
+
+        p {
+            color: var(--secondary);
+            line-height: 1.6;
+        }
+
+        .institution {
+            color: var(--secondary);
+            font-size: 12px;
+            letter-spacing: 2px;
+        }
+
+        .presentations {
+            display: grid;
+            gap: 16px;
+            margin-top: 32px;
+        }
+
+        .card {
+            display: block;
+            padding: 24px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            text-decoration: none;
+            color: inherit;
+            transition: border-color 150ms;
+        }
+
+        .card:hover {
+            border-color: var(--teal);
+        }
+
+        .day {
+            color: var(--secondary);
+            font-size: 14px;
+        }
+
+        .link {
+            color: var(--blue);
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <div class="institution">ERHVERVSAKADEMI DANIA</div>
+
+        <h1>Databaseprogrammering</h1>
+        <p>ADO.NET og C#</p>
+
+        <div class="presentations">
+            <a class="card" href="./day1/">
+                <span class="day">Dag 1</span>
+
+                <h2>Grundlæggende databaseprogrammering</h2>
+
+                <p>
+                    ADO.NET, Connection Management, SQL Commands,
+                    CRUD, Parameterized Queries og Data Mapping.
+                </p>
+
+                <span class="link">Åbn præsentation →</span>
+            </a>
+
+            <a class="card" href="./day2/">
+                <span class="day">Dag 2</span>
+
+                <h2>Videregående databaseprogrammering</h2>
+
+                <p>
+                    Relational Data Mapping, Transactions,
+                    Repository Pattern og Dependency Injection.
+                </p>
+
+                <span class="link">Åbn præsentation →</span>
+            </a>
+        </div>
+    </main>
+</body>
+</html>
