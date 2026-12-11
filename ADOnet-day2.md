@@ -4422,3 +4422,113 @@ layout: default
 - Fjern testkoden, når Rollback er verificeret.
 
 </div>
+---
+layout: default
+---
+
+<div class="text-amber-300">
+
+# TODO – Resterende undervisningsindhold
+
+</div>
+
+<div class="grid grid-cols-3 gap-2 mt-1 text-xs items-start">
+
+<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-2">
+
+<div class="text-teal-300 font-semibold text-sm mb-1">1. Repository Pattern</div>
+
+- Motivation og Separation of Concerns.
+- SRP, Encapsulation og Abstraction.
+- Adskillelse af Data Access og Business Logic.
+- Repository er ikke nødvendigvis én klasse pr. tabel.
+- Implementer SqlitePlayerRepository med CRUD fra dag 1.
+- Genbrug Data Mapping og Connection Management.
+- Vis hvordan Program.cs forenkles.
+
+</div>
+
+<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-2">
+
+<div class="text-teal-300 font-semibold text-sm mb-1">2. Interfaces, DI og Testability</div>
+
+- Introducer IPlayerRepository.
+- Constructor Injection.
+- Dependency Inversion.
+- Implementer InMemoryPlayerRepository.
+- Udskift implementation uden ændring af Business Logic.
+- Bevar semantikken for eksplicit Update.
+- Unit Tests kontra Integration Tests.
+- Ingen DI Container nødvendig.
+
+</div>
+
+<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-2">
+
+<div class="text-teal-300 font-semibold text-sm mb-1">3. Integration med MonoGame</div>
+
+- Genbrug Repository fra Console Application.
+- Constructor Injection i Game Managers.
+- Game State kontra Persistent State.
+- Indlæsning ved opstart og sceneskift.
+- Persistence ved relevante spilhandlinger.
+- Undgå databaseadgang i hvert frame.
+- Synkron databaseadgang kan blokere Game Loop.
+- Konkret demonstration med RealmQuest.
+
+</div>
+
+<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-2">
+
+<div class="text-teal-300 font-semibold text-sm mb-1">4. Øvelse 2 – Refactoring</div>
+
+- Refactor CRUD fra dag 1.
+- Implementer Repository og Interface.
+- Anvend Constructor Injection.
+- Implementer InMemory-version.
+- Verificer eksisterende funktionalitet.
+- Valgfri integration med MonoGame.
+
+</div>
+
+<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-2">
+
+<div class="text-teal-300 font-semibold text-sm mb-1">5. Perspektivering – Databaser</div>
+
+- Views.
+- Triggers.
+- Stored Procedures.
+- Indexes.
+- Micro-ORM og ORM.
+- Dapper og Entity Framework Core.
+- Lokal databasefil kontra databaseserver.
+- Primært teoretisk introduktion.
+
+</div>
+
+<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-2">
+
+<div class="text-teal-300 font-semibold text-sm mb-1">6. Client-Server Architecture</div>
+
+- Flere brugere på forskellige maskiner.
+- Direkte databaseadgang kontra API.
+- Multiplayer og traditionelle applikationer.
+- Authentication og Authorization.
+- Server-side Business Logic.
+- Beskyttelse af database og Credentials.
+- Authoritative Game Server.
+- Samlet applikationsarkitektur.
+
+</div>
+
+</div>
+
+<div class="mt-1 bg-amber-900/20 border-l-4 border-amber-400 rounded-r-lg px-2 py-1 text-xs">
+
+<div class="text-amber-300 font-semibold">Husk inden færdiggørelse</div>
+
+- Vis samlet arkitektur: Client → API → Business Logic → Repository → Database.
+- Anvend RealmQuest gennemgående, og undgå avanceret C#-syntaks, Threads og async/await.
+- Afslut med opsummering, og kontrollér Overflow, Code Highlighting, Animationer og PDF Export.
+
+</div>
