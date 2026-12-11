@@ -5120,10 +5120,9 @@ layout: default
 
 </div>
 
-- En databaseoperation kan indkapsles i en metode, der returnerer et mappet objekt.
-- Metoden håndterer selv databaseforbindelsen og frigivelsen af ressourcer.
+- Databaseadgang og Data Mapping kan indkapsles i en metode.
 
-<div class="grid grid-cols-2 gap-3 mt-2 items-start">
+<div class="grid grid-cols-2 gap-3 mt-1 items-start">
 
 <div class="min-w-0 [&_.slidev-code]:text-[13px]">
 
@@ -5137,7 +5136,6 @@ Player? GetPlayerById(long id)
     using var connection =
         new SqliteConnection(connectionString);
     connection.Open();
-
     using var command = connection.CreateCommand();
 
     command.CommandText = """
@@ -5146,7 +5144,6 @@ Player? GetPlayerById(long id)
         FROM Player
         WHERE PlayerID = @id;
         """;
-
     command.Parameters.AddWithValue("@id", id);
 ```
 
@@ -5178,13 +5175,14 @@ Execution og Data Mapping
 
 </div>
 
-<div class="mt-2 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-1 text-sm">
+<div class="mt-1 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-1 text-sm leading-tight">
 
-- Metoden returnerer et Player-objekt eller null, hvis rækken ikke eksisterer.
-- Databaseressourcerne frigives automatisk, når metoden afsluttes.
-- Det returnerede objekt kan anvendes uden en åben databaseforbindelse.
+- Metoden returnerer et Player-objekt eller null.
+- Databaseressourcerne frigives automatisk ved metodens afslutning.
+- Objektet kan anvendes uden en åben databaseforbindelse.
 
 </div>
+
 
 ---
 layout: default
