@@ -176,8 +176,8 @@ Character
 
 | ID | PlayerID | Name | Level |
 |---|---|---|---|
-| 1 | 1 | Arin | 1 |
-| 2 | 1 | Bera | 2 |
+| 1 | <span v-mark.circle.teal="1">1</span> | <span v-mark.underline.teal="2">Arin</span> | 1 |
+| 2 | <span v-mark.circle.teal="1">1</span> | <span v-mark.underline.purple="2">Bera</span> | 2 |
 | 3 | 2 | Cato | 3 |
 
 </div>
@@ -186,11 +186,11 @@ Character
 
 <Stack class="gap-3">
 
-<InfoBox v-click class="p-3">
+<InfoBox v-click="1" class="p-3">
 
 <SectionTitle class="text-teal-300 mb-2">2. SQL-statement</SectionTitle>
 
-```sql
+```sql {3}
 SELECT Name, Level
 FROM Character
 WHERE PlayerID = 1;
@@ -198,7 +198,7 @@ WHERE PlayerID = 1;
 
 </InfoBox>
 
-<InfoBox v-click class="p-3">
+<InfoBox v-click="2" class="p-3">
 
 <SectionTitle class="text-teal-300">3. Result Set</SectionTitle>
 
@@ -206,8 +206,8 @@ WHERE PlayerID = 1;
 
 | Name | Level |
 |---|---|
-| Arin | 1 |
-| Bera | 2 |
+| <span v-mark.underline.teal="2">Arin</span> | 1 |
+| <span v-mark.underline.purple="2">Bera</span> | 2 |
 
 </div>
 
@@ -215,7 +215,7 @@ WHERE PlayerID = 1;
 
 </Stack>
 
-<InfoBox v-click class="p-3">
+<InfoBox v-click="3" class="p-3">
 
 <SectionTitle class="text-purple-300 mb-3">4. Character Selection</SectionTitle>
 
@@ -223,7 +223,7 @@ WHERE PlayerID = 1;
 
 <div class="bg-slate-700 border border-blue-400 rounded p-2">
 
-**Arin**
+**<span v-mark.underline.teal="3">Arin</span>**
 
 <span class="text-gray-400 text-sm">Level 1</span>
 
@@ -231,7 +231,7 @@ WHERE PlayerID = 1;
 
 <div class="bg-slate-700 rounded p-2">
 
-**Bera**
+**<span v-mark.underline.purple="3">Bera</span>**
 
 <span class="text-gray-400 text-sm">Level 2</span>
 
@@ -247,11 +247,12 @@ Enter Game
 
 </CardGrid>
 
-<Callout v-click class="mt-1 bg-teal-900/20 border-teal-400 px-4 py-1">
+<Callout v-click="4" class="mt-1 bg-teal-900/20 border-teal-400 px-4 py-1">
 
-Applikationen udfører SQL, behandler resultatet og anvender data i brugergrænsefladen.
+- Applikationen udfører SQL, behandler resultatet og anvender data i brugergrænsefladen.
 
 </Callout>
+
 
 ---
 layout: default
@@ -764,11 +765,10 @@ layout: default
 
 <SectionTitle class="text-teal-300 mb-2">Using statement</SectionTitle>
 
-```csharp
+```csharp 
 void LoadCharacters()
 {
-    using (var connection =
-        new SqliteConnection(cs))
+    using (var connection = new SqliteConnection(cs))
     {
         connection.Open();
         // Database operations
@@ -787,11 +787,10 @@ void LoadCharacters()
 
 <SectionTitle class="text-teal-300 mb-2">Using declaration</SectionTitle>
 
-```csharp
+```csharp 
 void LoadCharacters()
 {
-    using var connection =
-        new SqliteConnection(cs);
+    using var connection = new SqliteConnection(cs);
 
     connection.Open();
     // Database operations
@@ -809,7 +808,7 @@ void LoadCharacters()
 
 <Callout class="mt-2 bg-teal-900/20 border-teal-400 px-3 py-2 text-sm">
 
-Vi anvender primært **using declarations** i vores databaseprogrammering.
+- Vi anvender primært **using declarations** i vores databaseprogrammering.
 
 </Callout>
 
@@ -876,7 +875,7 @@ layout: default
 <SectionTitle class="text-teal-300 mb-2">Project Directory</SectionTitle>
 
 ```text
-RealmQuest/
+📂RealmQuest/
 ├── Program.cs
 ├── RealmQuest.csproj
 └── RealmQuest.db
@@ -884,12 +883,16 @@ RealmQuest/
 
 </div>
 
-<div v-click="1">
+<div
+    v-motion
+    :initial="{ opacity: 0, y: 8 }"
+    :click-1="{ opacity: 1, y: 0, transition: { delay: 350, duration: 350 } }"
+>
 
 <SectionTitle class="text-teal-300 mb-2">Output Directory</SectionTitle>
 
 ```text
-bin/Debug/net10.0/
+📂bin/Debug/net10.0/
 ├── RealmQuest.exe
 ├── RealmQuest.dll
 ├── RealmQuest.db
@@ -900,27 +903,70 @@ bin/Debug/net10.0/
 
 </CardGrid>
 
-<div v-click="1" class="flex justify-center mt-2">
+<div class="relative w-[720px] h-[105px] mx-auto mt-3 text-sm">
 
-```mermaid {scale: 0.85}
-flowchart LR
-    A[(Project Database)] -->|Build / Copy| B[(Runtime Database)]
-    B --- C[C# Application]
+<div class="absolute left-0 top-[30px] w-[180px] bg-amber-900/30 border border-amber-400 rounded-lg p-2 text-center">
 
-    classDef db fill:#45391e,stroke:#e5b95c,color:#fef3c7
-    classDef app fill:#1e3448,stroke:#76b9ee,color:#dbeafe
+<div class="text-amber-300 font-semibold">Project Database</div>
+RealmQuest.db
 
-    class A,B db
-    class C app
-```
+</div>
+
+<div
+    v-motion
+    :initial="{ opacity: 0 }"
+    :click-1="{ opacity: 1, transition: { duration: 200 } }"
+    class="absolute left-[180px] top-[48px] w-[180px] text-center text-slate-400"
+>
+
+<div class="text-xs">Build / Copy</div>
+<div>──────────→</div>
+
+</div>
+
+<div
+    v-motion
+    :initial="{ x: 0, opacity: 0 }"
+    :click-1="{ x: 360, opacity: 1, transition: { duration: 700 } }"
+    class="absolute left-0 top-[30px] w-[180px] bg-amber-900/30 border border-amber-400 rounded-lg p-2 text-center"
+>
+
+<div class="text-amber-300 font-semibold">Runtime Database</div>
+RealmQuest.db
+
+</div>
+
+<div
+    v-motion
+    :initial="{ opacity: 0 }"
+    :click-1="{ opacity: 1, transition: { delay: 700, duration: 200 } }"
+    class="absolute left-[540px] top-[48px] w-[30px] text-center text-slate-400"
+>
+→
+</div>
+
+<div
+    v-motion
+    :initial="{ opacity: 0, x: 10 }"
+    :click-1="{ opacity: 1, x: 0, transition: { delay: 800, duration: 300 } }"
+    class="absolute left-[570px] top-[30px] w-[150px] bg-blue-900/30 border border-blue-400 rounded-lg p-2 text-center"
+>
+
+<div class="text-blue-300 font-semibold">C# Application</div>
+Database Access
+
+</div>
 
 </div>
 
 <Callout v-click="2" class="mt-2 bg-amber-900/20 border-amber-400 px-4 py-2">
 
-Programmet arbejder på kopien i outputmappen. Ændringer i denne database påvirker ikke automatisk den oprindelige databasefil i projektmappen.
+- Programmet arbejder på kopien i outputmappen.
+- Ændringer i denne database påvirker ikke automatisk den oprindelige databasefil i projektmappen.
 
 </Callout>
+
+
 
 ---
 layout: default
@@ -1812,71 +1858,130 @@ layout: default
 
 <div class="text-blue-300">
 
-# Aflæsning af kolonner ved navn
+# Iteration gennem et resultatsæt
 
 </div>
 
-- Typed Getters modtager et Column Index. Med `GetOrdinal()` kan vi finde dette indeks ud fra kolonnens navn.
+- Ved at kombinere `Read()` med et while-loop kan vi aflæse og behandle alle rækker i resultatsættet.
 
-<div class="grid grid-cols-2 gap-4 mt-3 items-start [&_.slidev-code]:text-[13px]">
+<CardGrid class="grid-cols-[1.3fr_1fr] gap-3 mt-2 items-start">
 
-<div class="min-w-0">
+<CodeColumn>
 
-<div class="text-teal-300 font-semibold mb-1">
-Hardcoded Column Index
-</div>
+<SectionTitle class="text-teal-300 text-sm mb-1">C# Application</SectionTitle>
 
 ```csharp
 while (reader.Read())
 {
     string name = reader.GetString(0);
     int level = reader.GetInt32(1);
+
+    Console.WriteLine($"{name}: {level}");
 }
 ```
 
-<div class="text-sm mt-2">
+<div v-click="4" class="mt-2 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-1 text-sm leading-tight">
 
-- Afhænger af kolonnernes rækkefølge.
-- Indeks skal tilpasses, hvis rækkefølgen ændres.
+- Variablerne oprettes i hver iteration.
+- Skal værdierne bevares efter loopet, skal programmet selv gemme dem.
+
+</div>
+
+</CodeColumn>
+
+<div>
+
+<SectionTitle class="text-purple-300 text-sm mb-1">Result Set</SectionTitle>
+
+<div class="relative pl-[24px]">
+
+<div
+    v-motion
+    :initial="{ y: 0 }"
+    :click-1="{ y: 24 }"
+    :click-2="{ y: 48 }"
+    :click-3="{ y: 72 }"
+    :click-4="{ y: 96 }"
+    class="absolute left-0 top-[24px] h-[24px] flex items-center text-teal-300"
+>
+    ➜
+</div>
+
+<div class="grid grid-cols-2 text-center text-xs">
+
+<div class="h-[24px] flex items-center justify-center bg-teal-900/60 border border-slate-900 font-semibold">Name</div>
+<div class="h-[24px] flex items-center justify-center bg-teal-900/60 border border-slate-900 font-semibold">Level</div>
+
+<div class="col-span-2 h-[24px] flex items-center justify-center border border-dashed border-slate-600 text-slate-400">
+Before first row
+</div>
+
+<div class="h-[24px] flex items-center justify-center bg-slate-800 border border-slate-900">Arin</div>
+<div class="h-[24px] flex items-center justify-center bg-slate-800 border border-slate-900">1</div>
+
+<div class="h-[24px] flex items-center justify-center bg-slate-800 border border-slate-900">Bera</div>
+<div class="h-[24px] flex items-center justify-center bg-slate-800 border border-slate-900">2</div>
+
+<div class="h-[24px] flex items-center justify-center bg-slate-800 border border-slate-900">Cato</div>
+<div class="h-[24px] flex items-center justify-center bg-slate-800 border border-slate-900">3</div>
+
+<div class="col-span-2 h-[24px] flex items-center justify-center border border-dashed border-slate-600 text-slate-400">
+End of result set
+</div>
+
+</div>
+
+</div>
+
+<SectionTitle class="text-purple-300 text-sm mt-2 mb-1">Console Output</SectionTitle>
+
+<div class="bg-black/40 rounded-lg px-3 py-1 font-mono text-xs">
+
+<div v-click="1">Arin: 1</div>
+<div v-click="2">Bera: 2</div>
+<div v-click="3">Cato: 3</div>
 
 </div>
 
 </div>
 
-<div class="min-w-0">
+</CardGrid>
 
-<div class="text-teal-300 font-semibold mb-1">
-GetOrdinal
+<SectionTitle class="text-teal-300 text-sm mt-2 mb-1">Execution Trace</SectionTitle>
+
+<div class="grid grid-cols-[0.7fr_1fr_1fr_1fr_1.5fr] gap-px text-center text-xs">
+
+<div class="bg-slate-700 p-1 font-semibold">Iteration</div>
+<div class="bg-slate-700 p-1 font-semibold">Read()</div>
+<div class="bg-slate-700 p-1 font-semibold">name</div>
+<div class="bg-slate-700 p-1 font-semibold">level</div>
+<div class="bg-slate-700 p-1 font-semibold">Operation</div>
+
+<div v-click="1" class="bg-slate-800 p-1">1</div>
+<div v-click="1" class="bg-slate-800 p-1 text-green-400">true</div>
+<div v-click="1" class="bg-slate-800 p-1 text-purple-300">"Arin"</div>
+<div v-click="1" class="bg-slate-800 p-1 text-blue-300">1</div>
+<div v-click="1" class="bg-slate-800 p-1">WriteLine()</div>
+
+<div v-click="2" class="bg-slate-800 p-1">2</div>
+<div v-click="2" class="bg-slate-800 p-1 text-green-400">true</div>
+<div v-click="2" class="bg-slate-800 p-1 text-purple-300">"Bera"</div>
+<div v-click="2" class="bg-slate-800 p-1 text-blue-300">2</div>
+<div v-click="2" class="bg-slate-800 p-1">WriteLine()</div>
+
+<div v-click="3" class="bg-slate-800 p-1">3</div>
+<div v-click="3" class="bg-slate-800 p-1 text-green-400">true</div>
+<div v-click="3" class="bg-slate-800 p-1 text-purple-300">"Cato"</div>
+<div v-click="3" class="bg-slate-800 p-1 text-blue-300">3</div>
+<div v-click="3" class="bg-slate-800 p-1">WriteLine()</div>
+
+<div v-click="4" class="bg-slate-800 p-1">—</div>
+<div v-click="4" v-mark.red="4" class="bg-slate-800 p-1 text-red-400">false</div>
+<div v-click="4" class="bg-slate-800 p-1">—</div>
+<div v-click="4" class="bg-slate-800 p-1">—</div>
+<div v-click="4" class="bg-slate-800 p-1 text-red-400">Exit loop</div>
+
 </div>
-
-```csharp
-int nameIndex = reader.GetOrdinal("Name");
-int levelIndex = reader.GetOrdinal("Level");
-
-while (reader.Read())
-{
-    string name = reader.GetString(nameIndex);
-    int level = reader.GetInt32(levelIndex);
-}
-```
-
-<div class="text-sm mt-2">
-
-- Finder indeks ud fra kolonnenavne.
-- Afhænger ikke af kolonnernes rækkefølge.
-
-</div>
-
-</div>
-
-</div>
-
-<div class="mt-2 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-1 text-sm">
-
-GetOrdinal kan kaldes før iterationen, da kolonnernes placering er den samme for alle rækker i resultatsættet.
-
-</div>
-
 
 
 ---
@@ -2071,7 +2176,7 @@ layout: default
 C# Application
 </div>
 
-```csharp {all|1|3-7|9}
+```csharp {all|4,6|5|9}
 using var command = connection.CreateCommand();
 
 command.CommandText = """
@@ -2097,7 +2202,7 @@ Before
 
 | CharacterID | Name | XP |
 |---|---|---|
-| 1 | Arin | 0 |
+| <span v-mark.circle.teal="1">1</span> | Arin | <span v-mark.circle.amber="2">0</span> |
 | 2 | Bera | 150 |
 
 <div v-click="3">
@@ -2108,12 +2213,12 @@ After
 
 | CharacterID | Name | XP |
 |---|---|---|
-| 1 | Arin | <span class="text-green-400 font-semibold">100</span> |
+| 1 | Arin | <span v-mark.circle.green="3" class="text-green-400 font-semibold">100</span> |
 | 2 | Bera | 150 |
 
 <div class="bg-slate-800/60 border border-slate-600 rounded-lg p-2 mt-2 text-sm">
 
-Return value: <span class="text-green-400 font-semibold">1</span>
+Return value: <span v-mark.circle.purple="3" class="text-green-400 font-semibold">1</span>
 
 </div>
 
@@ -2125,12 +2230,9 @@ Return value: <span class="text-green-400 font-semibold">1</span>
 
 <div v-click="3" class="mt-3 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-4 py-2">
 
-`ExecuteNonQuery()` udfører SQL-kommandoen og returnerer antallet af påvirkede rækker som en `int`.
+- `ExecuteNonQuery()` udfører SQL-kommandoen og returnerer antallet af påvirkede rækker som en `int`.
 
 </div>
-
-
-
 
 ---
 layout: default
@@ -2374,9 +2476,6 @@ SQLite returnerer COUNT som `long`.
 Vi behøver ikke en DataReader eller et while-loop for at hente en enkelt værdi.
 
 </div>
-
-
-
 ---
 layout: default
 ---
@@ -2411,9 +2510,14 @@ C# Application
 object? result = command.ExecuteScalar();
 ```
 
-<div v-click="1" class="bg-black/40 rounded-lg px-3 py-2 font-mono text-sm mt-2">
+<div
+    v-motion
+    :initial="{ opacity: 0, x: 25 }"
+    :click-1="{ opacity: 1, x: 0, transition: { delay: 350, duration: 400 } }"
+    class="bg-black/40 rounded-lg px-3 py-2 font-mono text-sm mt-2"
+>
 
-result = "Arin"
+result = <span class="text-teal-300">"Arin"</span>
 
 </div>
 
@@ -2430,20 +2534,31 @@ Result Set
 <div class="bg-slate-700 p-2 font-semibold">Name</div>
 <div class="bg-slate-700 p-2 font-semibold">Level</div>
 
-<div class="bg-teal-900/60 border border-teal-400 p-2 text-teal-300 font-semibold">Arin</div>
-<div class="bg-slate-800 p-2 text-slate-400">1</div>
+<div
+    class="p-2 font-semibold transition-colors duration-300"
+    :class="$clicks >= 1 ? 'bg-teal-900/60 text-teal-300' : 'bg-slate-800'"
+>
+<span v-mark.circle.teal="1">Arin</span>
+</div>
 
-<div class="bg-slate-800 p-2 text-slate-400">Bera</div>
-<div class="bg-slate-800 p-2 text-slate-400">2</div>
+<div class="bg-slate-800 p-2">1</div>
 
-<div class="bg-slate-800 p-2 text-slate-400">Cato</div>
-<div class="bg-slate-800 p-2 text-slate-400">3</div>
+<div class="bg-slate-800 p-2">Bera</div>
+<div class="bg-slate-800 p-2">2</div>
+
+<div class="bg-slate-800 p-2">Cato</div>
+<div class="bg-slate-800 p-2">3</div>
 
 </div>
 
-<div v-click="1" class="text-teal-300 text-sm mt-2">
+<div
+    v-motion
+    :initial="{ opacity: 0 }"
+    :click-1="{ opacity: 1, transition: { delay: 750, duration: 250 } }"
+    class="text-teal-300 text-sm mt-2"
+>
 
-↑ Kun den fremhævede værdi returneres.
+- Kun den fremhævede værdi returneres.
 
 </div>
 
@@ -2453,10 +2568,9 @@ Result Set
 
 <div class="mt-3 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-2 text-sm">
 
-Valget mellem ExecuteReader og ExecuteScalar afhænger af, hvilke værdier applikationen har brug for fra resultatsættet.
+- Valget mellem ExecuteReader og ExecuteScalar afhænger af, hvilke værdier applikationen har brug for fra resultatsættet.
 
 </div>
-
 
 ---
 layout: default
@@ -2731,7 +2845,7 @@ layout: default
 
 - Hvis applikationen forsøger at oprette den samme tabel ved hver opstart, vil `CREATE TABLE` fejle, når tabellen allerede eksisterer.
 
-<div class="grid grid-cols-2 gap-4 mt-2 items-start">
+<div class="grid grid-cols-2 gap-3 mt-1 items-start">
 
 <div class="min-w-0">
 
@@ -2748,10 +2862,10 @@ CREATE TABLE SaveGame (
 );
 ```
 
-<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-3 mt-2 text-sm">
+<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-2 mt-1 text-sm">
 
 - Tabellen oprettes ved første opstart.
-- Efterfølgende forsøg resulterer i en exception, fordi tabellen allerede eksisterer.
+- Efterfølgende forsøg resulterer i en exception.
 
 </div>
 
@@ -2760,10 +2874,10 @@ CREATE TABLE SaveGame (
 <div class="min-w-0">
 
 <div class="text-teal-300 font-semibold mb-1">
-CREATE TABLE IF NOT EXISTS
+CREATE TABLE <span v-mark.underline.teal="1">IF NOT EXISTS</span>
 </div>
 
-```sql
+```sql {all|1}
 CREATE TABLE IF NOT EXISTS SaveGame (
     SaveID INTEGER PRIMARY KEY,
     CharacterName TEXT NOT NULL,
@@ -2772,10 +2886,10 @@ CREATE TABLE IF NOT EXISTS SaveGame (
 );
 ```
 
-<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-3 mt-2 text-sm">
+<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-2 mt-1 text-sm">
 
 - Tabellen oprettes, hvis den ikke eksisterer.
-- Hvis tabellen allerede eksisterer, udføres ingen ændringer.
+- Ellers udføres ingen ændringer.
 
 </div>
 
@@ -2783,12 +2897,13 @@ CREATE TABLE IF NOT EXISTS SaveGame (
 
 </div>
 
-<div class="mt-2 bg-amber-900/20 border-l-4 border-amber-400 rounded-r-lg px-3 py-2 text-sm">
+<div v-click="1" class="mt-2 bg-amber-900/20 border-l-4 border-amber-400 rounded-r-lg px-3 py-1 text-sm leading-tight">
 
-**Bemærk:** IF NOT EXISTS kontrollerer tabellens navn, ikke dens struktur. Kolonner, datatyper og constraints sammenlignes ikke. Strukturændringer kræver eksempelvis ALTER TABLE eller en database migration.
+- IF NOT EXISTS kontrollerer <span v-mark.underline.amber="1">tabellens navn</span>, ikke dens struktur.
+- Kolonner, datatyper og constraints sammenlignes ikke.
+- Strukturændringer kræver eksempelvis ALTER TABLE eller en database migration.
 
 </div>
-
 
 ---
 layout: default
@@ -3173,35 +3288,45 @@ command.CommandText = $"""
     """;
 ```
 
-<div v-click="1" class="bg-slate-800/60 border border-slate-600 rounded-lg p-3 mt-2 text-sm">
+<div v-click="1" class="bg-slate-800/60 border border-slate-600 rounded-lg p-2 mt-2 text-sm">
 
-Brugeren har indtastet et navn, som indeholder en apostrof.
-
-</div>
+- Brugeren har indtastet navnet <span v-mark.underline.purple="1">O'Brien</span>, som indeholder en apostrof.
 
 </div>
 
-<div v-click="2" class="min-w-0">
+</div>
+
+<div
+    v-motion
+    :initial="{ opacity: 0, x: -15 }"
+    :click-2="{ opacity: 1, x: 0, transition: { duration: 400 } }"
+    class="min-w-0"
+>
 
 <div class="text-purple-300 font-semibold mb-1">
 Generated SQL
 </div>
 
-```sql
+```sql {3}
 SELECT PlayerID
 FROM Player
 WHERE Username = 'O'Brien';
 ```
 
-<div class="bg-red-900/20 border border-red-400/60 rounded-lg p-3 mt-2 text-sm">
+<div class="bg-red-900/20 border border-red-400/60 rounded-lg p-2 mt-2 text-sm">
 
 <div class="text-red-300 font-semibold mb-1">
 SQL Syntax Error
 </div>
 
-Apostroffen i O'Brien afslutter tekstværdien, før hele navnet er blevet læst.
+<div class="font-mono text-center text-base my-2">
 
-SQL-kommandoen er derfor ikke længere gyldig.
+<span class="text-green-300">'O</span><span v-mark.circle.red="2" class="text-red-400">'</span><span class="text-red-300">Brien'</span>
+
+</div>
+
+- Apostroffen afslutter tekstværdien for tidligt.
+- SQL-kommandoen er derfor ikke længere gyldig.
 
 </div>
 
@@ -3209,13 +3334,11 @@ SQL-kommandoen er derfor ikke længere gyldig.
 
 </div>
 
-<div v-click="2" class="mt-3 bg-amber-900/20 border-l-4 border-amber-400 rounded-r-lg px-3 py-2 text-sm">
+<div v-click="2" class="mt-2 bg-amber-900/20 border-l-4 border-amber-400 rounded-r-lg px-3 py-1 text-sm">
 
-Selv almindelige og gyldige brugerdata kan resultere i ugyldig SQL, når værdier indsættes direkte i kommandoen.
+- Selv almindelige og gyldige brugerdata kan resultere i ugyldig SQL, når værdier indsættes direkte i kommandoen.
 
 </div>
-
-
 
 ---
 layout: default
@@ -3255,22 +3378,35 @@ command.CommandText = $"""
 
 </div>
 
-<div v-click="2" class="min-w-0">
+<div
+    v-motion
+    :initial="{ opacity: 0, x: -15 }"
+    :click-2="{ opacity: 1, x: 0, transition: { duration: 400 } }"
+    class="min-w-0"
+>
 
 <div class="text-purple-300 font-semibold mb-1">
 Generated SQL
 </div>
 
-```sql
+```sql {3}
 SELECT PlayerID, Username
 FROM Player
 WHERE Username = '' OR 1=1 --';
 ```
 
-<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-3 mt-2 text-sm">
+<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-2 mt-2 text-sm">
 
-- `OR 1=1` gør betingelsen sand for alle rækker.
-- `--` gør resten af linjen til en kommentar.
+<div class="font-mono text-center text-sm my-2">
+
+<span class="text-slate-300">Username = ''</span>
+<span v-mark.underline.red="2" class="text-red-300">OR 1=1</span>
+<span v-mark.underline.amber="2" class="text-amber-300">--';</span>
+
+</div>
+
+- <span class="text-red-300">`OR 1=1`</span> gør betingelsen sand for alle rækker.
+- <span class="text-amber-300">`--`</span> gør resten af linjen til en kommentar.
 - Kommandoen returnerer nu alle Players.
 
 </div>
@@ -3279,15 +3415,11 @@ WHERE Username = '' OR 1=1 --';
 
 </div>
 
-<div v-click="2" class="mt-2 bg-red-900/20 border-l-4 border-red-400 rounded-r-lg px-3 py-2 text-sm">
+<div v-click="2" class="mt-2 bg-red-900/20 border-l-4 border-red-400 rounded-r-lg px-3 py-1 text-sm">
 
-Applikationen har mistet kontrollen over SQL-kommandoens betydning, fordi SQL-kode og brugerdata ikke er adskilt.
+- Applikationen har mistet kontrollen over SQL-kommandoens betydning, fordi SQL-kode og brugerdata ikke er adskilt.
 
 </div>
-
-
-
-
 ---
 layout: default
 ---
@@ -3305,7 +3437,40 @@ layout: default
 
 <div class="min-w-0 [&_.slidev-code]:text-[13px]">
 
-```csharp {all|3-7|9|11}
+````md magic-move
+```csharp
+string username = "O'Brien";
+
+command.CommandText = $"""
+    SELECT PlayerID
+    FROM Player
+    WHERE Username = '{username}';
+    """;
+```
+
+```csharp
+string username = "O'Brien";
+
+command.CommandText = """
+    SELECT PlayerID
+    FROM Player
+    WHERE Username = @username;
+    """;
+```
+
+```csharp
+string username = "O'Brien";
+
+command.CommandText = """
+    SELECT PlayerID
+    FROM Player
+    WHERE Username = @username;
+    """;
+
+command.Parameters.AddWithValue("@username", username);
+```
+
+```csharp
 string username = "O'Brien";
 
 command.CommandText = """
@@ -3318,6 +3483,7 @@ command.Parameters.AddWithValue("@username", username);
 
 object? result = command.ExecuteScalar();
 ```
+````
 
 </div>
 
@@ -3329,7 +3495,8 @@ object? result = command.ExecuteScalar();
 Parameter Placeholder
 </div>
 
-- `@username` repræsenterer en værdi i SQL-koden.
+- <span v-mark.underline.teal="1">`@username`</span> repræsenterer en værdi i SQL-koden.
+- String interpolation er fjernet.
 
 </div>
 
@@ -3340,6 +3507,21 @@ Parameter Binding
 </div>
 
 - AddWithValue tilknytter parameterens navn og værdi til kommandoen.
+
+<div class="grid grid-cols-2 gap-px text-center text-xs mt-1">
+
+<div class="bg-slate-700 p-1">Parameter</div>
+<div class="bg-slate-700 p-1">Value</div>
+
+<div class="bg-slate-800 p-1">
+<span v-mark.underline.teal="2">@username</span>
+</div>
+
+<div class="bg-slate-800 p-1">
+<span v-mark.underline.purple="2">O'Brien</span>
+</div>
+
+</div>
 
 </div>
 
@@ -3359,11 +3541,9 @@ Command Execution
 
 <div v-click="3" class="mt-2 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-1 text-sm">
 
-Parameterværdier behandles som data og fortolkes ikke som en del af SQL-koden.
+- Parameterværdier behandles som data og fortolkes ikke som en del af SQL-koden.
 
 </div>
-
-
 ---
 layout: default
 ---
@@ -3389,7 +3569,7 @@ Parameters in SQLite
 
 | Syntax | Identification |
 |---|---|
-| `@username` | Name |
+| <span v-mark.circle.teal="1">`@username`</span> | Name |
 | `:username` | Name |
 | `$username` | Name |
 | `?` | Position |
@@ -3405,7 +3585,7 @@ Parameters in SQLite
 Named Parameter Example
 </div>
 
-```sql
+```sql {all|3}
 SELECT PlayerID
 FROM Player
 WHERE Username = @username;
@@ -3430,9 +3610,10 @@ command.Parameters.AddWithValue(
 <div class="mt-2 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-1 text-sm">
 
 - Parametersyntaksen varierer mellem databasesystemer og Data Providers.
-- Microsoft.Data.Sqlite understøtter navngivne parametre. Vi anvender `@` i vores eksempler.
+- Microsoft.Data.Sqlite understøtter navngivne parametre. Vi anvender <span v-mark.circle.teal="1">`@`</span> i vores eksempler.
 
 </div>
+
 
 ---
 layout: default
@@ -3455,7 +3636,7 @@ layout: default
 SQL Command
 </div>
 
-```sql
+```sql {all|1-3}
 SELECT PlayerID
 FROM Player
 WHERE Username = @username;
@@ -3465,19 +3646,37 @@ WHERE Username = @username;
 Parameter Value
 </div>
 
-<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-sm">
+<div
+    class="border rounded-lg p-2 text-sm transition-colors duration-300"
+    :class="$clicks >= 2
+        ? 'bg-purple-900/20 border-purple-400/60'
+        : 'bg-slate-800/60 border-slate-600'"
+>
 
-- Name: `@username`
-- Value: `O'Brien`
+- Name: <span v-mark.underline.teal="2">`@username`</span>
+- Value: <span v-mark.underline.purple="2">`O'Brien`</span>
 - SQLite Type: TEXT
 
 </div>
 
 </div>
 
-<div class="flex flex-col gap-1 text-sm">
+<div class="relative pl-7 text-sm">
 
-<div v-click="1" class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2">
+<div
+    v-motion
+    :initial="{ opacity: 0, y: 0 }"
+    :click-1="{ opacity: 1, y: 0 }"
+    :click-2="{ opacity: 1, y: 92, transition: { duration: 400 } }"
+    :click-3="{ opacity: 1, y: 184, transition: { duration: 400 } }"
+    class="absolute left-0 top-[30px] text-teal-300 text-xl"
+>
+→
+</div>
+
+<div class="h-[80px]">
+
+<div v-click="1" class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 h-full">
 
 <div class="text-blue-300 font-semibold">
 1. Prepare
@@ -3488,11 +3687,15 @@ Parameter Value
 
 </div>
 
-<div v-click="2" class="text-center text-slate-400 leading-none">
-↓
 </div>
 
-<div v-click="2" class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2">
+<div class="h-[12px] text-center text-slate-400 leading-none">
+<span v-click="2">↓</span>
+</div>
+
+<div class="h-[80px]">
+
+<div v-click="2" class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 h-full">
 
 <div class="text-purple-300 font-semibold">
 2. Bind
@@ -3502,11 +3705,15 @@ Parameter Value
 
 </div>
 
-<div v-click="3" class="text-center text-slate-400 leading-none">
-↓
 </div>
 
-<div v-click="3" class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2">
+<div class="h-[12px] text-center text-slate-400 leading-none">
+<span v-click="3">↓</span>
+</div>
+
+<div class="h-[80px]">
+
+<div v-click="3" class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 h-full">
 
 <div class="text-teal-300 font-semibold">
 3. Execute
@@ -3520,13 +3727,14 @@ Parameter Value
 
 </div>
 
+</div>
+
 <div v-click="3" class="mt-2 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-1 text-sm">
 
 - Microsoft.Data.Sqlite håndterer processen automatisk.
 - Bundne værdier fortolkes ikke som SQL-kode og kan derfor ikke ændre kommandoens struktur.
 
 </div>
-
 
 ---
 layout: default
@@ -3654,8 +3862,8 @@ int affectedRows = command.ExecuteNonQuery();
 Parameter Placeholders
 </div>
 
-- `@email` repræsenterer den nye værdi.
-- `@username` identificerer Player.
+- <span class="text-purple-300" v-mark.underline.purple="1">`@email`</span> repræsenterer den nye værdi.
+- <span class="text-teal-300" v-mark.underline.teal="1">`@username`</span> identificerer Player.
 
 </div>
 
@@ -3670,11 +3878,21 @@ Bound Parameters
 <div class="bg-slate-700 p-1">Parameter</div>
 <div class="bg-slate-700 p-1">Value</div>
 
-<div class="bg-slate-800 p-1">@email</div>
-<div class="bg-slate-800 p-1">nova@example.com</div>
+<div class="bg-purple-900/30 text-purple-300 p-1">
+<span v-mark.underline.purple="2">@email</span>
+</div>
 
-<div class="bg-slate-800 p-1">@username</div>
-<div class="bg-slate-800 p-1">Nova</div>
+<div class="bg-purple-900/30 text-purple-300 p-1">
+<span v-mark.underline.purple="2">nova@example.com</span>
+</div>
+
+<div class="bg-teal-900/30 text-teal-300 p-1">
+<span v-mark.underline.teal="2">@username</span>
+</div>
+
+<div class="bg-teal-900/30 text-teal-300 p-1">
+<span v-mark.underline.teal="2">Nova</span>
+</div>
 
 </div>
 
@@ -3700,6 +3918,7 @@ Result
 - Rækkefølgen er ikke afgørende for navngivne parametre.
 
 </div>
+
 
 ---
 layout: default
@@ -3865,15 +4084,30 @@ layout: default
 Relational Data
 </div>
 
-<div class="text-sm">
+<div class="grid grid-cols-3 gap-px text-center text-xs">
 
-| CharacterID | Name | Level |
-|---|---|---|
-| 1 | Arin | 1 |
+<div class="bg-slate-700 p-1">CharacterID</div>
+<div class="bg-slate-700 p-1">Name</div>
+<div class="bg-slate-700 p-1">Level</div>
+
+<div class="bg-slate-800 p-2 transition-colors duration-300"
+    :class="$clicks >= 1 ? 'text-teal-300' : ''">
+1
+</div>
+
+<div class="bg-slate-800 p-2 transition-colors duration-300"
+    :class="$clicks >= 1 ? 'text-purple-300' : ''">
+Arin
+</div>
+
+<div class="bg-slate-800 p-2 transition-colors duration-300"
+    :class="$clicks >= 1 ? 'text-amber-300' : ''">
+1
+</div>
 
 </div>
 
-<div class="text-sm">
+<div class="text-sm mt-2">
 
 - En række i et resultatsæt.
 - Værdier organiseret i kolonner.
@@ -3882,7 +4116,12 @@ Relational Data
 
 </div>
 
-<div v-click="1" class="text-center">
+<div
+    v-motion
+    :initial="{ opacity: 0, x: -10 }"
+    :click-1="{ opacity: 1, x: 0, transition: { duration: 300 } }"
+    class="text-center"
+>
 
 <div class="text-teal-300 text-xs font-semibold">
 Mapping
@@ -3894,7 +4133,12 @@ Mapping
 
 </div>
 
-<div v-click="1" class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-3">
+<div
+    v-motion
+    :initial="{ opacity: 0, x: -25 }"
+    :click-1="{ opacity: 1, x: 0, transition: { delay: 300, duration: 500 } }"
+    class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-3"
+>
 
 <div class="text-purple-300 font-semibold mb-2">
 Object Instance
@@ -3904,9 +4148,13 @@ Object Instance
 
 CharacterSummary
 
-- CharacterID = 1
-- Name = "Arin"
-- Level = 1
+<div class="mt-1">
+
+- CharacterID = <span class="text-teal-300">1</span>
+- Name = <span class="text-purple-300">"Arin"</span>
+- Level = <span class="text-amber-300">1</span>
+
+</div>
 
 </div>
 
@@ -3920,7 +4168,7 @@ CharacterSummary
 
 </div>
 
-<div v-click="1" class="mt-3 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-2 text-sm">
+<div v-click="1" class="mt-2 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-1 text-sm">
 
 - ADO.NET giver adgang til værdierne i resultatsættet, men opretter ikke automatisk vores objekter.
 - Applikationen har selv ansvaret for Data Mapping.
@@ -3940,7 +4188,7 @@ layout: default
 - En klasse kan repræsentere hele eller dele af en databasetabel.
 - Klassens struktur afhænger af, hvilke data applikationen har behov for.
 
-<div class="grid grid-cols-[1fr_1fr] gap-4 mt-2 items-start">
+<div class="grid grid-cols-2 gap-4 mt-2 items-start">
 
 <div class="min-w-0">
 
@@ -3953,17 +4201,35 @@ Database Table – Character
 <div class="bg-slate-700 p-1 font-semibold">Column</div>
 <div class="bg-slate-700 p-1 font-semibold">Data Type</div>
 
-<div class="bg-teal-900/40 p-1 text-teal-300">CharacterID</div>
-<div class="bg-teal-900/40 p-1">INTEGER</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 1 ? 'bg-teal-900/40 text-teal-300' : 'bg-slate-800'">
+<span v-mark.underline.teal="1">CharacterID</span>
+</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 1 ? 'bg-teal-900/40' : 'bg-slate-800'">
+INTEGER
+</div>
 
 <div class="bg-slate-800 p-1">PlayerID</div>
 <div class="bg-slate-800 p-1">INTEGER</div>
 
-<div class="bg-teal-900/40 p-1 text-teal-300">Name</div>
-<div class="bg-teal-900/40 p-1">TEXT</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 1 ? 'bg-purple-900/40 text-purple-300' : 'bg-slate-800'">
+<span v-mark.underline.purple="1">Name</span>
+</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 1 ? 'bg-purple-900/40' : 'bg-slate-800'">
+TEXT
+</div>
 
-<div class="bg-teal-900/40 p-1 text-teal-300">Level</div>
-<div class="bg-teal-900/40 p-1">INTEGER</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 1 ? 'bg-amber-900/40 text-amber-300' : 'bg-slate-800'">
+<span v-mark.underline.amber="1">Level</span>
+</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 1 ? 'bg-amber-900/40' : 'bg-slate-800'">
+INTEGER
+</div>
 
 <div class="bg-slate-800 p-1">XP</div>
 <div class="bg-slate-800 p-1">INTEGER</div>
@@ -3990,7 +4256,7 @@ Database Table – Character
 C# Class – CharacterSummary
 </div>
 
-```csharp
+```csharp {all|3-5}
 public class CharacterSummary
 {
     public long CharacterID { get; set; }
@@ -4005,8 +4271,8 @@ public class CharacterSummary
 Character Selection
 </div>
 
-- Spilleren skal kunne se navn og level.
-- CharacterID anvendes til at identificere den valgte Character.
+- Spilleren skal kunne se <span class="text-purple-300">Name</span> og <span class="text-amber-300">Level</span>.
+- <span class="text-teal-300">CharacterID</span> anvendes til at identificere den valgte Character.
 - De resterende værdier er ikke nødvendige i denne del af applikationen.
 
 </div>
@@ -4015,11 +4281,12 @@ Character Selection
 
 </div>
 
-<div class="mt-2 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-1 text-sm">
+<div v-click="1" class="mt-2 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-1 text-sm">
 
 - Der er ikke nødvendigvis en 1:1-sammenhæng mellem databasetabeller og klasser i applikationen.
 
 </div>
+
 
 ---
 layout: default
@@ -4061,7 +4328,7 @@ if (reader.Read())
 
 <div class="min-w-0">
 
-<div v-click="1">
+<div v-click="2">
 
 <div class="text-blue-300 font-semibold mb-1">
 Result Set
@@ -4073,9 +4340,20 @@ Result Set
 <div class="bg-slate-700 p-1">Name</div>
 <div class="bg-slate-700 p-1">Level</div>
 
-<div class="bg-slate-800 p-1">1</div>
-<div class="bg-slate-800 p-1">Arin</div>
-<div class="bg-slate-800 p-1">1</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 3 ? 'bg-teal-900/40 text-teal-300' : 'bg-slate-800'">
+<span v-mark.circle.teal="3">1</span>
+</div>
+
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 3 ? 'bg-purple-900/40 text-purple-300' : 'bg-slate-800'">
+<span v-mark.circle.purple="3">Arin</span>
+</div>
+
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 3 ? 'bg-amber-900/40 text-amber-300' : 'bg-slate-800'">
+<span v-mark.circle.amber="3">1</span>
+</div>
 
 </div>
 
@@ -4083,27 +4361,37 @@ Result Set
 
 <div v-click="2" class="text-sm mt-2">
 
-- Read() kontrollerer, om resultatsættet indeholder en række.
+- Read() flytter DataReader til den første række, hvis den findes.
 
 </div>
 
-<div v-click="3" class="text-center text-teal-300 text-xl leading-none mt-1">
+<div
+    v-motion
+    :initial="{ opacity: 0, y: -8 }"
+    :click-3="{ opacity: 1, y: 0, transition: { duration: 250 } }"
+    class="text-center text-teal-300 text-xl leading-none mt-1"
+>
 ↓
 </div>
 
-<div v-click="3" class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 mt-1 text-sm">
+<div
+    v-motion
+    :initial="{ opacity: 0, y: -15 }"
+    :click-3="{ opacity: 1, y: 0, transition: { delay: 250, duration: 400 } }"
+    class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 mt-1 text-sm"
+>
 
 <div class="text-purple-300 font-semibold">
 CharacterSummary
 </div>
 
-<div class="font-mono">
+<div class="font-mono leading-relaxed mt-1">
 
-CharacterID = 1
+<div>CharacterID = <span class="text-teal-300">1</span></div>
 
-Name = "Arin"
+<div>Name = <span class="text-purple-300">"Arin"</span></div>
 
-Level = 1
+<div>Level = <span class="text-amber-300">1</span></div>
 
 </div>
 
@@ -4118,6 +4406,7 @@ Level = 1
 - De aflæste værdier er nu gemt i et selvstændigt C#-objekt frem for individuelle lokale variabler.
 
 </div>
+
 
 
 ---
@@ -4166,52 +4455,77 @@ Result Set
 <div class="bg-slate-700 p-1">Name</div>
 <div class="bg-slate-700 p-1">Level</div>
 
-<div class="bg-slate-800 p-1">1</div>
-<div class="bg-slate-800 p-1">Arin</div>
-<div class="bg-slate-800 p-1">1</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 3 ? 'bg-teal-900/40 text-teal-300' : 'bg-slate-800'">1</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 3 ? 'bg-teal-900/40 text-teal-300' : 'bg-slate-800'">Arin</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 3 ? 'bg-teal-900/40 text-teal-300' : 'bg-slate-800'">1</div>
 
-<div class="bg-slate-800 p-1">2</div>
-<div class="bg-slate-800 p-1">Bera</div>
-<div class="bg-slate-800 p-1">2</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 4 ? 'bg-purple-900/40 text-purple-300' : 'bg-slate-800'">2</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 4 ? 'bg-purple-900/40 text-purple-300' : 'bg-slate-800'">Bera</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 4 ? 'bg-purple-900/40 text-purple-300' : 'bg-slate-800'">2</div>
 
-<div class="bg-slate-800 p-1">3</div>
-<div class="bg-slate-800 p-1">Cato</div>
-<div class="bg-slate-800 p-1">3</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 4 ? 'bg-amber-900/40 text-amber-300' : 'bg-slate-800'">3</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 4 ? 'bg-amber-900/40 text-amber-300' : 'bg-slate-800'">Cato</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 4 ? 'bg-amber-900/40 text-amber-300' : 'bg-slate-800'">3</div>
 
 </div>
 
-<div v-click="4">
-
-<div class="text-center text-teal-300 text-xl leading-none my-1">
+<div v-click="2" class="text-center text-teal-300 text-xl leading-none my-1">
 ↓
 </div>
 
-<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-sm">
+<div v-click="1" class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-sm">
 
-<div class="text-purple-300 font-semibold mb-1">
+<div class="flex justify-between items-center mb-1">
+
+<div class="text-purple-300 font-semibold">
 List&lt;CharacterSummary&gt;
+</div>
+
+<div class="text-xs font-mono">
+Count = {{ $clicks >= 4 ? 3 : 0 }}
+</div>
+
 </div>
 
 <div class="grid grid-cols-3 gap-1 text-center text-xs font-mono">
 
-<div class="bg-slate-800 rounded p-1">
-[0]
-
-1, Arin, 1
+<div
+    v-motion
+    :initial="{ opacity: 0, y: -15 }"
+    :click-4="{ opacity: 1, y: 0, transition: { duration: 300 } }"
+    class="bg-teal-900/40 text-teal-300 rounded p-1"
+>
+<div>[0]</div>
+<div>1, Arin, 1</div>
 </div>
 
-<div class="bg-slate-800 rounded p-1">
-[1]
-
-2, Bera, 2
+<div
+    v-motion
+    :initial="{ opacity: 0, y: -15 }"
+    :click-4="{ opacity: 1, y: 0, transition: { delay: 350, duration: 300 } }"
+    class="bg-purple-900/40 text-purple-300 rounded p-1"
+>
+<div>[1]</div>
+<div>2, Bera, 2</div>
 </div>
 
-<div class="bg-slate-800 rounded p-1">
-[2]
-
-3, Cato, 3
-</div>
-
+<div
+    v-motion
+    :initial="{ opacity: 0, y: -15 }"
+    :click-4="{ opacity: 1, y: 0, transition: { delay: 700, duration: 300 } }"
+    class="bg-amber-900/40 text-amber-300 rounded p-1"
+>
+<div>[2]</div>
+<div>3, Cato, 3</div>
 </div>
 
 </div>
@@ -4225,9 +4539,10 @@ List&lt;CharacterSummary&gt;
 <div v-click="4" class="mt-2 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-1 text-sm">
 
 - Hver iteration opretter et selvstændigt objekt.
-- Hvis resultatsættet ikke indeholder nogen rækker, returneres en tom liste fra en metode, der anvender denne mapping.
+- Hvis resultatsættet ikke indeholder nogen rækker, forbliver listen tom.
 
 </div>
+
 
 ---
 layout: default
@@ -4328,19 +4643,28 @@ CharacterQuest – Result Set
 
 <div class="bg-slate-700 p-1">CharacterID</div>
 <div class="bg-slate-700 p-1">QuestCode</div>
-<div class="bg-slate-700 p-1">CompletionDate</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 1 ? 'bg-teal-900/60 text-teal-300' : 'bg-slate-700'">
+<span v-mark.underline.teal="1">CompletionDate</span>
+</div>
 
 <div class="bg-slate-800 p-1">1</div>
 <div class="bg-slate-800 p-1">Q001</div>
-<div class="bg-slate-800 p-1">2026-04-02</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 2 ? 'bg-green-900/40 text-green-300' : 'bg-slate-800'">
+2026-04-02
+</div>
 
 <div class="bg-slate-800 p-1">1</div>
 <div class="bg-slate-800 p-1">Q002</div>
-<div class="bg-amber-900/40 text-amber-300 p-1">NULL</div>
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 2 ? 'bg-amber-900/40 text-amber-300' : 'bg-slate-800'">
+<span v-mark.circle.amber="2">NULL</span>
+</div>
 
 </div>
 
-<div class="text-purple-300 font-semibold mt-3 mb-1">
+<div class="text-purple-300 font-semibold mt-2 mb-1">
 Nullable Property
 </div>
 
@@ -4348,7 +4672,21 @@ Nullable Property
 public string? CompletionDate { get; set; }
 ```
 
-<div class="text-sm">
+<div v-click="2" class="grid grid-cols-[1fr_auto_1fr] gap-1 items-center text-center text-xs font-mono mt-2">
+
+<div class="bg-green-900/30 text-green-300 rounded p-1">2026-04-02</div>
+<div class="text-green-300">→</div>
+<div class="bg-green-900/30 text-green-300 rounded p-1">"2026-04-02"</div>
+
+<div class="bg-amber-900/30 text-amber-300 rounded p-1">NULL</div>
+<div class="text-amber-300">→</div>
+<div class="bg-amber-900/30 text-amber-300 rounded p-1">
+<span v-mark.circle.amber="2">null</span>
+</div>
+
+</div>
+
+<div class="text-sm mt-1">
 
 - En quest, der endnu ikke er gennemført, har ingen CompletionDate.
 
@@ -4378,8 +4716,8 @@ string? completionDate = reader.IsDBNull(index)
 <div v-click="2" class="bg-slate-800/60 border border-slate-600 rounded-lg p-2 mt-2 text-sm">
 
 - IsDBNull kontrollerer, om kolonnen indeholder SQL NULL.
-- SQL NULL oversættes til C# null.
-- Ellers aflæses kolonnens tekstværdi.
+- <span class="text-amber-300">True:</span> SQL NULL oversættes til C# null.
+- <span class="text-green-300">False:</span> Kolonnens tekstværdi aflæses.
 
 </div>
 
@@ -4393,7 +4731,6 @@ string? completionDate = reader.IsDBNull(index)
 - NULL er ikke det samme som en tom string eller værdien 0.
 
 </div>
-
 
 ---
 layout: default
@@ -4496,7 +4833,7 @@ layout: default
 - Når databasen genererer en Primary Key, kender applikationen ikke værdien på forhånd.
 - SQLite understøtter RETURNING, som returnerer værdier fra den indsatte række.
 
-<div class="grid grid-cols-[1.4fr_1fr] gap-4 mt-2 items-start">
+<div class="grid grid-cols-[1.4fr_1fr] gap-3 mt-2 items-start">
 
 <div class="min-w-0 [&_.slidev-code]:text-[13px]">
 
@@ -4515,6 +4852,19 @@ long generatedId = (long)command.ExecuteScalar()!;
 player.PlayerID = generatedId;
 ```
 
+<div v-click="1" class="text-sm mt-2">
+
+- <span v-mark.underline.teal="1">RETURNING PlayerID</span> angiver, hvilken værdi databasen skal returnere.
+
+</div>
+
+<div v-click="2" class="mt-2 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-1 text-sm">
+
+- ExecuteScalar anvendes, fordi INSERT med RETURNING her returnerer en enkelt værdi.
+- Objektets PlayerID opdateres eksplicit i C#.
+
+</div>
+
 </div>
 
 <div class="min-w-0 text-sm">
@@ -4525,56 +4875,61 @@ player.PlayerID = generatedId;
 Before INSERT
 </div>
 
-- PlayerID = 0
-- Username = "Nova"
+<div class="font-mono mt-1">
+<div>PlayerID = <span v-mark.circle.amber="1" class="text-amber-300">0</span></div>
+<div>Username = "Nova"</div>
+</div>
 
 </div>
 
-<div v-click="2" class="mt-2">
-
-<div class="text-center text-teal-300 leading-none mb-1">
+<div v-click="2" class="text-center text-teal-300 leading-none my-1">
 ↓
 </div>
 
-<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2">
+<div
+    v-motion
+    :initial="{ opacity: 0, y: -10 }"
+    :click-2="{ opacity: 1, y: 0, transition: { duration: 350 } }"
+    class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2"
+>
 
 <div class="text-blue-300 font-semibold">
 Returned Value
 </div>
 
-- PlayerID = 6
+<div class="font-mono mt-1">
+
+PlayerID = <span v-mark.circle.teal="2" class="text-teal-300">6</span>
 
 </div>
 
 </div>
 
-<div v-click="3" class="mt-2">
-
-<div class="text-center text-teal-300 leading-none mb-1">
+<div v-click="3" class="text-center text-teal-300 leading-none my-1">
 ↓
 </div>
 
-<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2">
+<div
+    v-motion
+    :initial="{ opacity: 0, y: -10 }"
+    :click-3="{ opacity: 1, y: 0, transition: { duration: 350 } }"
+    class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2"
+>
 
 <div class="text-purple-300 font-semibold">
-After INSERT
+After INSERT and Assignment
 </div>
 
-- PlayerID = 6
-- Username = "Nova"
+<div class="font-mono mt-1">
 
-</div>
-
-</div>
-
-</div>
+<div>PlayerID = <span v-mark.circle.teal="3" class="text-teal-300">6</span></div>
+<div>Username = "Nova"</div>
 
 </div>
 
-<div v-click="2" class="mt-2 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-1 text-sm">
+</div>
 
-- ExecuteScalar anvendes, fordi INSERT med RETURNING her returnerer en enkelt værdi.
-- Objektets PlayerID opdateres eksplicit i C#.
+</div>
 
 </div>
 
@@ -4939,7 +5294,7 @@ character.Level++;
 Console.WriteLine(character.Level);
 ```
 
-<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-3 mt-2">
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 mt-2">
 
 <div class="text-purple-300 font-semibold mb-1">
 CharacterSummary – RAM
@@ -4952,18 +5307,29 @@ CharacterSummary – RAM
 
 </div>
 
-<div class="grid grid-cols-2 gap-2 mt-2 text-center font-mono text-sm">
+<div class="grid grid-cols-[1fr_auto_1fr] gap-2 mt-2 items-center text-center font-mono text-sm">
 
 <div class="bg-slate-800 rounded p-2">
-Before
 
-Level = 1
+<div>Before</div>
+<div>Level = 1</div>
+
 </div>
 
-<div v-click="1" class="bg-teal-900/40 border border-teal-400/60 rounded p-2">
-After
+<div v-click="1" class="text-teal-300 text-xl">
+→
+</div>
 
-Level = 2
+<div
+    v-motion
+    :initial="{ opacity: 0, x: -15 }"
+    :click-1="{ opacity: 1, x: 0, transition: { duration: 400 } }"
+    class="bg-teal-900/40 border border-teal-400/60 rounded p-2"
+>
+
+<div>After</div>
+<div>Level = <span v-mark.circle.teal="1">2</span></div>
+
 </div>
 
 </div>
@@ -4978,11 +5344,23 @@ Level = 2
 Character – Database
 </div>
 
-| CharacterID | Name | Level |
-|---|---|---|
-| 1 | Arin | 1 |
+<div class="grid grid-cols-3 gap-px text-center text-sm">
 
-<div v-click="1" class="bg-amber-900/20 border border-amber-400/60 rounded-lg p-3 mt-2 text-sm">
+<div class="bg-slate-700 p-1">CharacterID</div>
+<div class="bg-slate-700 p-1">Name</div>
+<div class="bg-slate-700 p-1">Level</div>
+
+<div class="bg-slate-800 p-1">1</div>
+<div class="bg-slate-800 p-1">Arin</div>
+
+<div class="p-1 transition-colors duration-300"
+    :class="$clicks >= 1 ? 'bg-amber-900/40 text-amber-300' : 'bg-slate-800'">
+<span v-mark.circle.amber="1">1</span>
+</div>
+
+</div>
+
+<div v-click="1" class="bg-amber-900/20 border border-amber-400/60 rounded-lg p-2 mt-2 text-sm">
 
 <div class="text-amber-300 font-semibold">
 No Database Operation
@@ -5000,7 +5378,7 @@ Console Output
 </div>
 
 <div class="font-mono text-teal-300">
-2
+<span v-mark.circle.teal="2">2</span>
 </div>
 
 </div>
@@ -5036,17 +5414,19 @@ Console.WriteLine(ReferenceEquals(first, second));
 Console.WriteLine(first.CharacterID == second.CharacterID);
 ```
 
-<div class="grid grid-cols-[1fr_1fr_1fr] gap-3 mt-2 items-start">
+<div class="grid grid-cols-3 gap-3 mt-2 items-start">
 
-<div v-click="1" class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-sm">
+<div v-click="1"
+    class="bg-purple-900/20 border rounded-lg p-2 text-sm transition-colors duration-300"
+    :class="$clicks === 2 ? 'border-amber-400' : 'border-purple-400/60'">
 
 <div class="text-purple-300 font-semibold">
-Object – first
+Object – <span v-mark.circle.amber="2">first</span>
 </div>
 
 <div class="font-mono">
 
-- CharacterID = 1
+- CharacterID = <span v-mark.circle.teal="3">1</span>
 - Name = "Arin"
 - Level = 1
 
@@ -5054,15 +5434,17 @@ Object – first
 
 </div>
 
-<div v-click="1" class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-sm">
+<div v-click="1"
+    class="bg-purple-900/20 border rounded-lg p-2 text-sm transition-colors duration-300"
+    :class="$clicks === 2 ? 'border-amber-400' : 'border-purple-400/60'">
 
 <div class="text-purple-300 font-semibold">
-Object – second
+Object – <span v-mark.circle.amber="2">second</span>
 </div>
 
 <div class="font-mono">
 
-- CharacterID = 1
+- CharacterID = <span v-mark.circle.teal="3">1</span>
 - Name = "Arin"
 - Level = 1
 
@@ -5076,12 +5458,28 @@ Object – second
 Console Output
 </div>
 
-<div v-click="2" class="font-mono text-amber-300 mt-1">
-False
+<div v-click="2" class="mt-1">
+
+<div class="text-xs text-amber-300">
+Object Identity
 </div>
 
-<div v-click="3" class="font-mono text-teal-300">
-True
+<div class="font-mono text-amber-300">
+<span v-mark.circle.amber="2">False</span>
+</div>
+
+</div>
+
+<div v-click="3" class="mt-2">
+
+<div class="text-xs text-teal-300">
+Database Identity
+</div>
+
+<div class="font-mono text-teal-300">
+<span v-mark.circle.teal="3">True</span>
+</div>
+
 </div>
 
 </div>
@@ -5094,6 +5492,7 @@ True
 - Ændringer i det ene objekt påvirker ikke automatisk det andet objekt.
 
 </div>
+
 
 ---
 layout: default
@@ -5109,7 +5508,7 @@ layout: default
 - Ved manuel Data Mapping med ADO.NET registreres ændringer i applikationens objekter ikke automatisk (Change Tracking).
 - Applikationen skal eksplicit udføre de nødvendige SQL-kommandoer.
 
-<div class="grid grid-cols-[1.4fr_1fr] gap-4 mt-2 items-start">
+<div class="grid grid-cols-[1.4fr_1fr] gap-3 mt-2 items-start">
 
 <div class="min-w-0 [&_.slidev-code]:text-[13px]">
 
@@ -5128,6 +5527,12 @@ command.Parameters.AddWithValue("@id", character.CharacterID);
 int affectedRows = command.ExecuteNonQuery();
 ```
 
+<div v-click="3" class="mt-2 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-1 text-sm">
+
+- Frigivelse af en Connection eller DataReader gemmer ikke ændringer i applikationens objekter.
+
+</div>
+
 </div>
 
 <div class="min-w-0 text-sm">
@@ -5138,48 +5543,86 @@ int affectedRows = command.ExecuteNonQuery();
 Runtime Data
 </div>
 
-- Objektets Level ændres til 2.
+<div class="flex items-center justify-center gap-3 font-mono mt-1">
+
+<div class="bg-slate-800 rounded px-2 py-1">Level = 1</div>
+
+<div class="text-teal-300">→</div>
+
+<div class="bg-teal-900/40 text-teal-300 rounded px-2 py-1">
+Level = <span v-mark.circle.teal="1">2</span>
+</div>
 
 </div>
 
-<div v-click="2" class="text-center text-teal-300 text-xl leading-none my-1">
+</div>
+
+<div v-click="2" class="text-center text-teal-300 leading-none my-1">
 ↓
 </div>
 
-<div v-click="2" class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2">
+<div
+    v-motion
+    :initial="{ opacity: 0, y: -10 }"
+    :click-2="{ opacity: 1, y: 0, transition: { duration: 350 } }"
+    class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2"
+>
 
 <div class="text-teal-300 font-semibold">
 Explicit Database Operation
 </div>
 
-- Objektets værdier mappes til en UPDATE-kommando.
+<div class="grid grid-cols-2 gap-px text-center text-xs font-mono mt-1">
+
+<div class="bg-slate-700 p-1">Parameter</div>
+<div class="bg-slate-700 p-1">Value</div>
+
+<div class="bg-teal-900/40 text-teal-300 p-1">@level</div>
+<div class="bg-teal-900/40 text-teal-300 p-1">
+<span v-mark.circle.teal="2">2</span>
+</div>
+
+<div class="bg-slate-800 p-1">@id</div>
+<div class="bg-slate-800 p-1">1</div>
 
 </div>
 
-<div v-click="3" class="text-center text-teal-300 text-xl leading-none my-1">
+</div>
+
+<div v-click="3" class="text-center text-teal-300 leading-none my-1">
 ↓
 </div>
 
-<div v-click="3" class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2">
+<div
+    v-motion
+    :initial="{ opacity: 0, y: -10 }"
+    :click-3="{ opacity: 1, y: 0, transition: { duration: 350 } }"
+    class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2"
+>
 
 <div class="text-blue-300 font-semibold">
 Persistent Data
 </div>
 
-- Level = 2 gemmes ved en succesfuld databaseoperation.
+<div class="grid grid-cols-3 gap-px text-center text-xs mt-1">
 
+<div class="bg-slate-700 p-1">CharacterID</div>
+<div class="bg-slate-700 p-1">Name</div>
+<div class="bg-slate-700 p-1">Level</div>
+
+<div class="bg-slate-800 p-1">1</div>
+<div class="bg-slate-800 p-1">Arin</div>
+<div class="bg-teal-900/40 text-teal-300 p-1">
+<span v-mark.circle.teal="3">2</span>
 </div>
 
 </div>
 
 </div>
 
-<div v-click="3" class="mt-2 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-1 text-sm">
-
-- Frigivelse af en Connection eller DataReader gemmer ikke ændringer i applikationens objekter.
-
 </div>
 
+</div>
 
 ---
 layout: default
