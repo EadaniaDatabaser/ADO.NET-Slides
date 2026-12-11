@@ -3083,7 +3083,6 @@ ROLLBACK
 - Applikationen skal stadig validere handlingen og udføre de korrekte ændringer.
 
 </div>
-
 ---
 layout: default
 ---
@@ -3170,6 +3169,166 @@ Application Restart
 
 - DBMS håndterer blandt andet Locks, Isolation og Recovery.
 - De præcise garantier afhænger af databasens konfiguration og Transaction Isolation Level.
+
+</div>
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Transactions i SQL
+
+</div>
+
+- Transactions er en egenskab ved DBMS og kan styres direkte gennem SQL.
+- Vi behøver derfor ikke ADO.NET for at oprette og afslutte en Transaction.
+
+<div class="grid grid-cols-[1.2fr_1fr] gap-3 mt-2 items-start">
+
+<div class="min-w-0 [&_.slidev-code]:text-[13px]">
+
+```sql {all|1|3-9|11}
+BEGIN TRANSACTION;
+
+UPDATE CharacterItem
+SET Quantity = Quantity - 1
+WHERE CharacterID = 1 AND ItemID = 10;
+
+UPDATE Character
+SET Gold = Gold + 25
+WHERE CharacterID = 1;
+
+COMMIT;
+```
+
+</div>
+
+<div class="min-w-0 text-sm">
+
+<div v-click="1" class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2">
+
+<div class="text-blue-300 font-semibold">BEGIN TRANSACTION</div>
+
+- Starter en eksplicit Transaction.
+
+</div>
+
+<div v-click="2" class="bg-slate-800/60 border border-slate-600 rounded-lg p-2 mt-1">
+
+<div class="text-teal-300 font-semibold">SQL Statements</div>
+
+- Begge UPDATE Statements udføres inden for samme Transaction.
+
+</div>
+
+<div v-click="3" class="bg-green-900/20 border border-green-400/60 rounded-lg p-2 mt-1">
+
+<div class="text-green-300 font-semibold">COMMIT</div>
+
+- Gennemfører Transactionens ændringer.
+
+</div>
+
+</div>
+
+</div>
+
+<div class="grid grid-cols-[1fr_2fr] gap-3 mt-2 items-center">
+
+<div class="min-w-0">
+
+```sql
+ROLLBACK;
+```
+
+</div>
+
+<div class="bg-red-900/20 border-l-4 border-red-400 rounded-r-lg px-3 py-1 text-sm">
+
+- ROLLBACK kan anvendes i stedet for COMMIT til at annullere en aktiv Transaction.
+
+</div>
+
+</div>
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Begrænsninger ved samlet SQL-udførelse
+
+</div>
+
+- Flere SQL Statements kan sendes samlet til databasen som en SQL Batch.
+- En SQL Statement kan gennemføres uden fejl, selvom den ikke udfører den ønskede handling.
+
+<div class="grid grid-cols-[1.2fr_1fr] gap-3 mt-1 items-start">
+
+<div class="min-w-0 [&_.slidev-code]:text-[13px]">
+
+```sql {all|3-5|7-9|11}
+BEGIN TRANSACTION;
+
+UPDATE CharacterItem
+SET Quantity = Quantity - 1
+WHERE CharacterID = 1 AND ItemID = 999;
+
+UPDATE Character
+SET Gold = Gold + 25
+WHERE CharacterID = 1;
+
+COMMIT;
+```
+
+</div>
+
+<div class="min-w-0 text-sm">
+
+<div v-click="1" class="bg-amber-900/20 border border-amber-400/60 rounded-lg p-2">
+
+<div class="text-amber-300 font-semibold">UPDATE CharacterItem</div>
+
+- Character ejer ikke ItemID 999.
+
+<div class="font-mono text-xs mt-1">
+Affected Rows = <span v-mark.circle.amber="1">0</span>
+</div>
+
+- Dette er ikke en SQL-fejl.
+
+</div>
+
+<div v-click="2" class="bg-green-900/20 border border-green-400/60 rounded-lg p-2 mt-1">
+
+<div class="text-green-300 font-semibold">UPDATE Character</div>
+
+<div class="font-mono text-xs mt-1">
+Affected Rows = 1
+</div>
+
+- Character modtager 25 Gold.
+
+</div>
+
+<div v-click="3" class="bg-red-900/20 border border-red-400/60 rounded-lg p-2 mt-1">
+
+<div class="text-red-300 font-semibold">COMMIT</div>
+
+- Character modtager betaling uden at have solgt en Item.
+
+</div>
+
+</div>
+
+</div>
+
+<div v-click="3" class="mt-2 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-1 text-sm">
+
+- Vi har brug for at undersøge resultatet af de enkelte Statements og træffe beslutninger undervejs.
+- Dette kan håndteres gennem applikationslogik eller yderligere logik i databasen.
 
 </div>
 
@@ -3629,6 +3788,77 @@ layout: default
 <div class="mt-2 bg-amber-900/20 border-l-4 border-amber-400 rounded-r-lg px-3 py-1 text-sm">
 
 - Rollback annullerer databaseændringer, men ændrer ikke automatisk eksisterende C#-objekter i hukommelsen.
+
+</div>
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Styring af Transactions
+
+</div>
+
+- Transactions kan styres direkte gennem SQL eller gennem ADO.NETs Transaction API.
+- Begge tilgange anvender databasens underliggende Transaction-mekanisme.
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start text-sm">
+
+<div class="bg-slate-800/60 border border-blue-400/60 rounded-lg p-2">
+
+<div class="text-blue-300 font-semibold text-lg mb-2">Samlet SQL Batch</div>
+
+<div class="flex items-center justify-center gap-1 font-mono text-xs mb-2">
+
+<div class="bg-blue-900/30 rounded p-2">BEGIN</div>
+<div>→</div>
+<div class="bg-purple-900/30 rounded p-2">SQL 1</div>
+<div>→</div>
+<div class="bg-purple-900/30 rounded p-2">SQL 2</div>
+<div>→</div>
+<div class="bg-green-900/30 rounded p-2">COMMIT</div>
+
+</div>
+
+- Flere Statements kan sendes samlet til databasen.
+- Kan reducere antallet af Network Round Trips.
+- Færre muligheder for at undersøge mellemresultater i applikationen.
+- Betinget udførelse kræver yderligere logik i databasen.
+
+</div>
+
+<div class="bg-slate-800/60 border border-teal-400/60 rounded-lg p-2">
+
+<div class="text-teal-300 font-semibold text-lg mb-2">ADO.NET Transaction</div>
+
+<div class="flex items-center justify-center gap-1 font-mono text-xs mb-2">
+
+<div class="bg-purple-900/30 rounded p-2">SQL 1</div>
+<div>→</div>
+<div class="bg-amber-900/30 rounded p-2">Check</div>
+<div>→</div>
+<div class="bg-purple-900/30 rounded p-2">SQL 2</div>
+<div>→</div>
+<div class="bg-amber-900/30 rounded p-2">Check</div>
+
+</div>
+
+- Applikationen kan undersøge resultatet af hver Command.
+- Understøtter validering og betinget udførelse.
+- Giver mulighed for detaljeret fejlhåndtering.
+- Separate Commands kan medføre flere Network Round Trips.
+
+</div>
+
+</div>
+
+<div class="mt-2 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-2 text-sm">
+
+<div class="text-teal-300 font-semibold">Anbefalet praksis</div>
+
+- Anvend ADO.NETs Transaction API, når applikationen styrer databaseoperationerne og deres forretningslogik.
+- Ved SQLite er Network Round Trips ikke en faktor, da databasen tilgås lokalt.
 
 </div>
 
