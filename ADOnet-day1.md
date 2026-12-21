@@ -3142,7 +3142,7 @@ layout: default
 
 </div>
 
-Anvend nu den eksisterende RealmQuest-database til at udføre forskellige typer SQL-kommandoer fra C#.
+Arbejd videre i konsolprojektet. Brug en kopi af den udleverede RealmQuest-database til del 2. `SaveGame.db` bruges i del 1.
 
 <div class="grid grid-cols-[1.4fr_1fr] gap-4 mt-2 items-start">
 
@@ -3154,10 +3154,10 @@ Del 2 – Database Operations
 
 1. Hent og udskriv navn og level for alle Characters.
 2. Hent og udskriv antallet af Characters.
-3. Hent navn og level for en bestemt Character.
-4. Indsæt en ny Player i databasen.
-5. Forøg en eksisterende Characters XP med 100.
-6. Slet den Player, du oprettede tidligere.
+3. Vælg et eksisterende CharacterID, og hent navn og level for den Character.
+4. Indsæt en ny Player med et ledigt Username. Find og notér det nye PlayerID.
+5. Forøg XP for den valgte Character med 100. Kontrollér værdien før og efter.
+6. Slet den Player, du oprettede i trin 4, ud fra det noterede PlayerID.
 
 </div>
 
@@ -6274,7 +6274,7 @@ Forberedelse
 </div>
 
 - Anvend RealmQuest og Microsoft.Data.Sqlite.
-- Genbrug den tidligere databaseopsætning.
+- Genbrug RealmQuest-forbindelsen fra Øvelse 1, del 2. Gem projektet med de fem CRUD-metoder til dag 2.
 
 </div>
 

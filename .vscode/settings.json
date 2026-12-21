@@ -2,6 +2,7 @@
     "slidev.include": [
         "**/slides.md",
         "ADOnet-day2.md",
-        "ADOnet-day1.md"
+        "ADOnet-day1.md",
+        "ADOnet-day3.md"
     ]
 }

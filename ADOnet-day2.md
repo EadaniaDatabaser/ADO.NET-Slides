@@ -103,7 +103,7 @@ Dag 2 – Application Architecture
 - Transactions og ACID
 - Repository Pattern
 - Interfaces og Dependency Injection
-- Testability
+- Praktisk afprøvning i konsollen
 
 </div>
 
@@ -2335,7 +2335,7 @@ layout: default
 
 <div class="min-w-0 [&_.slidev-code]:text-[13px]">
 
-```csharp {all|3-7|10}
+```csharp {all|3-7|5-6|5-7|10}
 int totalValue = 0;
 
 foreach (var entry in character.Inventory)
@@ -2455,7 +2455,7 @@ layout: default
 
 <div class="text-teal-300 font-semibold mb-1">Object Model</div>
 
-```csharp {all|3-6}
+```csharp {all|3-4|5-6}
 foreach (var entry in character.Inventory)
 {
     if (entry.Item.ItemID == 10)
@@ -4191,7 +4191,7 @@ layout: default
 </div>
 
 - I skal arbejde videre med RealmQuest og anvende ADO.NET til at indlæse relaterede data.
-- Tag gerne udgangspunkt i jeres projekt og klasser fra den foregående undervisningsdag.
+- Brug konsolprojektet med Player-CRUD fra dag 1 eller den udleverede kode, hvis jeres CRUD endnu ikke virker.
 
 <div class="grid grid-cols-2 gap-3 mt-2 items-start">
 
@@ -4422,113 +4422,2160 @@ layout: default
 - Fjern testkoden, når Rollback er verificeret.
 
 </div>
+
+---
+layout: section
+---
+
+<div class="text-blue-300">
+
+# Fra databasekode til genbrug
+
+</div>
+
+- På dag 1 skrev vi CRUD-metoder til `Player`. Nu tager vi en konkret brugerhandling fra RealmQuest og gør databasekoden lettere at genbruge.
+
+<div class="flex items-center justify-center gap-2 mt-2 text-sm">
+
+<div class="bg-blue-900/20 border border-blue-400/60 text-blue-300 rounded-lg px-3 py-2 font-semibold">Spilleren omdøber sin profil</div>
+<div class="text-teal-300">→</div>
+<div class="bg-teal-900/20 border border-teal-400/60 text-teal-300 rounded-lg px-3 py-2 font-semibold">Program.cs finder og opdaterer Player</div>
+<div class="text-teal-300">→</div>
+<div class="bg-purple-900/20 border border-purple-400/60 text-purple-300 rounded-lg px-3 py-2 font-semibold">SQLite gemmer ændringen</div>
+
+</div>
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-blue-300 font-semibold mb-1">Kendte metoder</div>
+
+- `GetPlayerById` finder en spiller.
+- `UpdatePlayer` gemmer ændringen.
+
+</div>
+
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-teal-300 font-semibold mb-1">Dagens opgave</div>
+
+- Følg, hvordan de to metoder flyttes ud af konsolprogrammet og kan bruges igen.
+
+</div>
+
+</div>
+
 ---
 layout: default
 ---
 
-<div class="text-amber-300">
+<div class="text-blue-300">
 
-# TODO – Resterende undervisningsindhold
-
-</div>
-
-<div class="grid grid-cols-3 gap-2 mt-1 text-xs items-start">
-
-<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-2">
-
-<div class="text-teal-300 font-semibold text-sm mb-1">1. Repository Pattern</div>
-
-- Motivation og Separation of Concerns.
-- SRP, Encapsulation og Abstraction.
-- Adskillelse af Data Access og Business Logic.
-- Repository er ikke nødvendigvis én klasse pr. tabel.
-- Implementer SqlitePlayerRepository med CRUD fra dag 1.
-- Genbrug Data Mapping og Connection Management.
-- Vis hvordan Program.cs forenkles.
+# To ansvar i Program.cs
 
 </div>
 
-<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-2">
+- Her bruger vi CRUD-metoderne fra dag 1. Se først, hvad konsolprogrammet gør for spilleren.
 
-<div class="text-teal-300 font-semibold text-sm mb-1">2. Interfaces, DI og Testability</div>
+<div class="grid grid-cols-[1.55fr_1fr] gap-3 mt-2 items-start">
 
-- Introducer IPlayerRepository.
-- Constructor Injection.
-- Dependency Inversion.
-- Implementer InMemoryPlayerRepository.
-- Udskift implementation uden ændring af Business Logic.
-- Bevar semantikken for eksplicit Update.
-- Unit Tests kontra Integration Tests.
-- Ingen DI Container nødvendig.
+<div class="min-w-0 [&_.slidev-code]:text-[13px]">
 
-</div>
+```csharp {all|3-7,9,11-12|2,10}
+// Program.cs – brugerens handling
+Player? player = GetPlayerById(playerId);
+if (player is null || string.IsNullOrWhiteSpace(newUsername))
+{
+    Console.WriteLine("Kontrollér spiller-ID og brugernavn.");
+    return;
+}
 
-<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-2">
-
-<div class="text-teal-300 font-semibold text-sm mb-1">3. Integration med MonoGame</div>
-
-- Genbrug Repository fra Console Application.
-- Constructor Injection i Game Managers.
-- Game State kontra Persistent State.
-- Indlæsning ved opstart og sceneskift.
-- Persistence ved relevante spilhandlinger.
-- Undgå databaseadgang i hvert frame.
-- Synkron databaseadgang kan blokere Game Loop.
-- Konkret demonstration med RealmQuest.
+player.Username = newUsername;
+bool saved = UpdatePlayer(player);
+Console.WriteLine(saved ? "Brugernavnet er gemt."
+                        : "Ingen spiller blev opdateret.");
+```
 
 </div>
 
-<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-2">
+<div class="grid gap-2 min-w-0">
 
-<div class="text-teal-300 font-semibold text-sm mb-1">4. Øvelse 2 – Refactoring</div>
+<div v-click="1" class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-sm">
 
-- Refactor CRUD fra dag 1.
-- Implementer Repository og Interface.
-- Anvend Constructor Injection.
-- Implementer InMemory-version.
-- Verificer eksisterende funktionalitet.
-- Valgfri integration med MonoGame.
+<div class="text-blue-300 font-semibold mb-1">Brugerens handling</div>
+
+- Konsollen kontrollerer input, ændrer spillerobjektet og viser en besked.
 
 </div>
 
-<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-2">
+<div v-click="2" class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-sm">
 
-<div class="text-teal-300 font-semibold text-sm mb-1">5. Perspektivering – Databaser</div>
+<div class="text-teal-300 font-semibold mb-1">Databaseadgang</div>
 
-- Views.
-- Triggers.
-- Stored Procedures.
-- Indexes.
-- Micro-ORM og ORM.
-- Dapper og Entity Framework Core.
-- Lokal databasefil kontra databaseserver.
-- Primært teoretisk introduktion.
-
-</div>
-
-<div class="bg-slate-800/60 border border-slate-600 rounded-lg p-2">
-
-<div class="text-teal-300 font-semibold text-sm mb-1">6. Client-Server Architecture</div>
-
-- Flere brugere på forskellige maskiner.
-- Direkte databaseadgang kontra API.
-- Multiplayer og traditionelle applikationer.
-- Authentication og Authorization.
-- Server-side Business Logic.
-- Beskyttelse af database og Credentials.
-- Authoritative Game Server.
-- Samlet applikationsarkitektur.
+- I samme fil åbner <span v-mark.underline.teal="2">GetPlayerById og UpdatePlayer</span> deres Connections, udfører SQL og håndterer resultatet.
 
 </div>
 
 </div>
 
-<div class="mt-1 bg-amber-900/20 border-l-4 border-amber-400 rounded-r-lg px-2 py-1 text-xs">
+</div>
 
-<div class="text-amber-300 font-semibold">Husk inden færdiggørelse</div>
+<div v-click="2" class="mt-2 text-sm">
 
-- Vis samlet arkitektur: Client → API → Business Logic → Repository → Database.
-- Anvend RealmQuest gennemgående, og undgå avanceret C#-syntaks, Threads og async/await.
-- Afslut med opsummering, og kontrollér Overflow, Code Highlighting, Animationer og PDF Export.
+- Hvis en anden del af applikationen skal gemme den samme ændring, skal den kunne genbruge operationen uafhængigt af konsollens input og output.
 
 </div>
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Repository Pattern
+
+</div>
+
+- Vi adskiller de to ansvarsområder. **Separation of Concerns** betyder her, at konsollen styrer brugerens handling, mens en separat klasse indlæser og gemmer spillerdata.
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-blue-300 font-semibold mb-1">Før</div>
+
+- `Program.cs` indeholder brugerhandlingen og CRUD-metoderne.
+
+</div>
+
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-teal-300 font-semibold mb-1">Efter</div>
+
+- `Program.cs` kalder de flyttede metoder på `SqlitePlayerRepository`.
+
+</div>
+
+</div>
+
+<div class="flex items-center justify-center gap-2 mt-2 text-sm">
+
+<div class="bg-blue-900/20 border border-blue-400/60 text-blue-300 rounded-lg px-3 py-2 font-semibold">Program.cs</div>
+<div class="text-teal-300">→</div>
+<div class="bg-teal-900/20 border border-teal-400/60 text-teal-300 rounded-lg px-3 py-2 font-semibold">SqlitePlayerRepository</div>
+<div class="text-teal-300">→</div>
+<div class="bg-purple-900/20 border border-purple-400/60 text-purple-300 rounded-lg px-3 py-2 font-semibold">RealmQuest.db</div>
+
+</div>
+
+<div class="mt-3 bg-teal-900/20 border-l-4 border-teal-400 rounded-r-lg px-3 py-2 text-sm">
+
+- Klassen udfylder rollen som et **Repository**. Programmet beder den om at finde eller gemme en `Player` og får et objekt eller et resultat tilbage.
+
+</div>
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Hvordan opdeler vi RealmQuests data?
+
+</div>
+
+<div class="grid grid-cols-[465px_1fr] gap-4 mt-2 items-start">
+
+<div class="relative w-full" style="aspect-ratio: 1419 / 1236">
+
+<img src="./images/RealmQuestLogicalSchema.png" alt="RealmQuests logiske schema med alle otte tabeller og deres relationer" class="block w-full h-full rounded-md" />
+
+<div v-click="1" aria-hidden="true" class="absolute inset-0 pointer-events-none">
+
+<div class="absolute rounded-md border-[3px] border-blue-600" style="left: 3.59%; top: 6.80%; width: 17.27%; height: 14.64%"></div>
+
+</div>
+
+<div v-click="2" aria-hidden="true" class="absolute inset-0 pointer-events-none">
+
+<div class="absolute rounded-md border-[3px] border-purple-600" style="left: 4.23%; top: 62.30%; width: 16.70%; height: 17.31%"></div>
+<div class="absolute rounded-md border-[3px] border-purple-600" style="left: 36.22%; top: 68.20%; width: 19.73%; height: 9.55%"></div>
+<div class="absolute rounded-md border-[3px] border-purple-600" style="left: 59.20%; top: 59.79%; width: 19.03%; height: 12.14%"></div>
+
+</div>
+
+<div v-click="3" aria-hidden="true" class="absolute inset-0 pointer-events-none">
+
+<div class="absolute rounded-md border-[3px] border-teal-600" style="left: 45.17%; top: 4.13%; width: 16.98%; height: 27.59%"></div>
+
+</div>
+
+<div v-click="3" aria-hidden="true" class="absolute inset-0 pointer-events-none">
+
+<div class="absolute rounded-md border-[3px] border-amber-600" style="left: 3.74%; top: 39.89%; width: 17.12%; height: 19.90%"></div>
+<div class="absolute rounded-md border-[3px] border-amber-600" style="left: 77.03%; top: 4.13%; width: 19.10%; height: 17.31%"></div>
+
+</div>
+
+<div v-click="3" aria-hidden="true" class="absolute inset-0 pointer-events-none">
+
+<div class="absolute rounded-md border-[3px] border-green-600" style="left: 3.52%; top: 22.25%; width: 17.62%; height: 17.31%"></div>
+<div class="absolute rounded-md border-[3px] border-green-600" style="left: 4.51%; top: 81.39%; width: 17.12%; height: 14.56%"></div>
+
+</div>
+
+</div>
+
+<div class="grid gap-2 text-sm">
+
+- Vi afgrænser et Repository efter de operationer og data, spillet har brug for.
+
+<div v-click="1" class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2">
+
+<div class="text-blue-300 font-semibold">Spillerprofiler</div>
+
+- Profilens CRUD bruger `Player`. Det er det Repository, vi bygger.
+
+</div>
+
+<div v-click="2" class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2">
+
+<div class="text-purple-300 font-semibold">Inventory</div>
+
+- Det kendte opslag bruger `CharacterItem` og `ItemType`. Et detaljeret opslag kan også hente `ItemSpecialProperty`.
+
+</div>
+
+<div v-click="3" class="bg-slate-800/60 border border-slate-600 rounded-lg p-2">
+
+<div class="font-semibold">Andre mulige dataområder</div>
+
+- <span class="text-teal-300">Karakterer</span> kan arbejde med `Character`.
+- <span class="text-amber-300">Quests</span> kan bruge `Quest` og `CharacterQuest`.
+- <span class="text-green-300">Guilds</span> kan bruge `Guild` og `GuildMembership`.
+
+</div>
+
+</div>
+
+</div>
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Hvor placerer vi spillerens databasekode?
+
+</div>
+
+- Vi tager udgangspunkt i konsolprojektet fra dag 1 og tilføjer én fil, som samler spillerens databaseoperationer.
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start text-sm">
+
+<div>
+
+```text
+RealmQuest/
+├── Program.cs
+├── Models/
+│   └── Player.cs
+└── Repositories/
+    └── SqlitePlayerRepository.cs
+```
+
+</div>
+
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2">
+
+- `Program.cs` læser input og viser resultatet.
+- `Models/Player.cs` indeholder spillerens data.
+- `Repositories/SqlitePlayerRepository.cs` bliver destinationen for CRUD-metoderne.
+
+</div>
+
+</div>
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Opret den konkrete Repository-klasse
+
+</div>
+
+- Klassen får den Connection String, som konsolprogrammet allerede har konfigureret.
+
+```csharp
+public class SqlitePlayerRepository
+{
+    private readonly string connectionString;
+
+    public SqlitePlayerRepository(string connectionString)
+    {
+        this.connectionString = connectionString;
+    }
+
+    // Placér de flyttede CRUD-metoder her.
+}
+```
+
+- Hver CRUD-metode åbner sin Connection, når den skal bruges, og frigiver den med `using`.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Flyt GetPlayerById
+
+</div>
+
+- Vi flytter det kendte opslag fra `Program.cs` til `Repositories/SqlitePlayerRepository.cs`. SQL, parameterbinding og resultat bevares.
+
+<div class="grid grid-cols-[1.55fr_1fr] gap-3 mt-2 items-start">
+
+<div class="min-w-0 [&_.slidev-code]:text-[13px]">
+
+````md magic-move
+```csharp
+// Program.cs
+Player? GetPlayerById(long id)
+{
+    using var connection =
+        new SqliteConnection(connectionString);
+    connection.Open();
+    using var command = connection.CreateCommand();
+    command.CommandText = """
+        SELECT PlayerID, Username, Email, CreatedDate
+        FROM Player WHERE PlayerID = @id;
+        """;
+    command.Parameters.AddWithValue("@id", id);
+    using var reader = command.ExecuteReader();
+    if (!reader.Read()) return null;
+    // Mapping af den fundne række
+}
+```
+
+```csharp
+// Repositories/SqlitePlayerRepository.cs
+public class SqlitePlayerRepository
+{
+    public Player? GetPlayerById(long id)
+    {
+        using var connection =
+            new SqliteConnection(connectionString);
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            SELECT PlayerID, Username, Email, CreatedDate
+            FROM Player WHERE PlayerID = @id;
+            """;
+        command.Parameters.AddWithValue("@id", id);
+        using var reader = command.ExecuteReader();
+        if (!reader.Read()) return null;
+        // Samme mapping af den fundne række
+    }
+}
+```
+````
+
+</div>
+
+<div class="grid gap-2 min-w-0">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-blue-300 font-semibold mb-1">Før – Program.cs</div>
+
+- Metoden ligger ved siden af konsollens brugerhandling.
+
+</div>
+
+<div v-click="1" class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-teal-300 font-semibold mb-1">Efter – SqlitePlayerRepository.cs</div>
+
+- Klikket flytter metoden ind i den konkrete klasse. Kaldet går nu gennem et Repository-objekt.
+
+</div>
+
+</div>
+
+</div>
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Saml opslagets mapping i klassen
+
+</div>
+
+- Metoden læser stadig samme resultat. Kun klassen bruger den private `MapPlayer`, så andre opslag kan genbruge den samme mapping.
+
+<div class="grid grid-cols-[1.55fr_1fr] gap-3 mt-2 items-start">
+
+<div class="min-w-0 [&_.slidev-code]:text-[13px]">
+
+```csharp {all|1-3,6-15}
+// Efter ExecuteReader i GetPlayerById
+if (!reader.Read()) return null;
+return MapPlayer(reader);
+
+// Privat metode i SqlitePlayerRepository
+private static Player MapPlayer(SqliteDataReader reader)
+{
+    return new Player
+    {
+        PlayerID = reader.GetInt64(0),
+        Username = reader.GetString(1),
+        Email = reader.GetString(2),
+        CreatedDate = reader.GetString(3)
+    };
+}
+```
+
+</div>
+
+<div class="grid gap-2 min-w-0">
+
+<div v-click="1" class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-purple-300 font-semibold mb-1">Fra række til objekt</div>
+
+- <span v-mark.underline.purple="1">MapPlayer</span> modtager den aktuelle række og returnerer et Player-objekt.
+- Begge opslag kan bruge metoden, når deres SELECT vælger kolonnerne i samme rækkefølge.
+
+</div>
+
+</div>
+
+</div>
+
+- **Encapsulation.** Connection String, SQL og mapping håndteres inde i klassen. Den kaldende kode bruger de offentlige metoder.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Før og efter · Gem brugernavn
+
+</div>
+
+- Vi flytter også `UpdatePlayer` fra dag 1. Den samme parameteriserede UPDATE gemmer værdierne, og metoden returnerer stadig, om en række blev påvirket.
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-blue-300 font-semibold mb-1">Før · CRUD-metoder i Program.cs</div>
+
+```csharp
+Player? player = GetPlayerById(playerId);
+if (player is null || string.IsNullOrWhiteSpace(newUsername))
+    return;
+player.Username = newUsername;
+bool saved = UpdatePlayer(player);
+```
+
+</div>
+
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-teal-300 font-semibold mb-1">Efter · CRUD-metoder i Repository</div>
+
+```csharp
+Player? player = repository.GetPlayerById(playerId);
+if (player is null || string.IsNullOrWhiteSpace(newUsername))
+    return;
+player.Username = newUsername;
+bool saved = repository.UpdatePlayer(player);
+```
+
+</div>
+
+</div>
+
+<div class="mt-2 text-sm">
+
+- **Single Responsibility Principle.** Repository-klassen har ansvar for at indlæse og gemme spillerdata. Konsollen læser input og viser resultatet.
+- **Abstraction.** `UpdatePlayer(player)` beskriver, hvad programmet vil have gjort. SQL og ressourcehåndtering ligger bag kaldet.
+- Før og efter bruger samme spiller-ID, validering, dataændring og brugerfeedback.
+
+</div>
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Hvad flytter med UpdatePlayer?
+
+</div>
+
+- SQL, parametrene og fortolkningen af Affected Rows ligger nu i Repository’et.
+
+<div class="grid grid-cols-[1.55fr_1fr] gap-3 mt-2 items-start">
+
+<div class="min-w-0 [&_.slidev-code]:text-[13px]">
+
+```csharp {all|7-13|15}
+public bool UpdatePlayer(Player player)
+{
+    using var connection =
+        new SqliteConnection(connectionString);
+    connection.Open();
+    using var command = connection.CreateCommand();
+    command.CommandText = """
+        UPDATE Player SET Username = @username, Email = @email
+        WHERE PlayerID = @id;
+        """;
+    command.Parameters.AddWithValue("@username", player.Username);
+    command.Parameters.AddWithValue("@email", player.Email);
+    command.Parameters.AddWithValue("@id", player.PlayerID);
+
+    return command.ExecuteNonQuery() > 0;
+}
+```
+
+</div>
+
+<div class="min-w-0 text-sm">
+
+<div v-click="1" class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2">
+
+- `Player` leverer de tre værdier. UPDATE og parameterbinding er genbrug fra dag 1.
+
+</div>
+
+<div v-click="2" class="bg-amber-900/20 border border-amber-400/60 rounded-lg p-2 mt-2">
+
+- Konsollen får kun et <span v-mark.underline.amber="2">bool-resultat</span> tilbage og bruger det til sin besked.
+
+</div>
+
+</div>
+
+</div>
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Hvad opnåede vi med Repository Pattern?
+
+</div>
+
+- Før lå brugerhandlingen og SQL i samme fil. Nu beder programmet Repository’et om at indlæse eller gemme en `Player`.
+
+<div class="flex items-center justify-center gap-2 mt-2 mb-2 text-sm">
+
+<div class="bg-blue-900/20 border border-blue-400/60 text-blue-300 rounded-lg px-3 py-2 font-semibold">Program.cs · brugerhandling</div>
+<div class="text-teal-300">→</div>
+<div class="bg-teal-900/20 border border-teal-400/60 text-teal-300 rounded-lg px-3 py-2 font-semibold">SqlitePlayerRepository · dataadgang</div>
+<div class="text-teal-300">→</div>
+<div class="bg-purple-900/20 border border-purple-400/60 text-purple-300 rounded-lg px-3 py-2 font-semibold">RealmQuest.db</div>
+
+</div>
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-blue-300 font-semibold mb-1">Ansvarsområder</div>
+
+- **Separation of Concerns.** Input, validering og brugerfeedback skilles fra dataadgangen.
+- **Single Responsibility Principle.** Konsollen ændres af hensyn til brugerhandlingen. Repository’et ændres, når måden at hente eller gemme spillerdata ændrer sig.
+
+</div>
+
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-purple-300 font-semibold mb-1">Grænsen mellem klasserne</div>
+
+- **Encapsulation.** Klassen holder Connection String, SQL og mapping internt.
+- **Abstraction.** `UpdatePlayer(player)` fortæller, hvilken operation vi beder om. Kaldet udtrykker handlingen uden SQLite-detaljer.
+
+</div>
+
+</div>
+
+- **Repository Pattern** samler de dataoperationer, programmet har brug for, bag metoder, der arbejder med spillerobjekter.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Hvad hører til i et Repository?
+
+</div>
+
+- Et Repository giver applikationen operationer på dens dataobjekter. `GetPlayerById` leverer en `Player`, og `UpdatePlayer` forsøger at gemme dens værdier.
+
+<div class="grid grid-cols-2 gap-3 mt-2 text-sm items-start">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2">
+
+<div class="text-blue-300 font-semibold mb-1">Applikationens ansvar</div>
+
+- Afgør, om ændringen af brugernavnet er tilladt.
+- Brug resultatet til at vise en besked.
+
+</div>
+
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2">
+
+<div class="text-teal-300 font-semibold mb-1">Repository’ets ansvar</div>
+
+- Find og gem spillerdata med den aftalte adfærd.
+- Håndtér lagring og mapping bag de offentlige metoder.
+
+</div>
+
+</div>
+
+<div class="mx-auto mt-2 mb-2 flex items-center justify-center gap-2 text-sm">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-blue-300"><strong>Applikation</strong><br />Kontrollér brugernavn</div>
+<div class="text-teal-300">→</div>
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-teal-300"><strong>UpdatePlayer(player)</strong><br />Håndtér SQL og mapping</div>
+<div class="text-teal-300">→</div>
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-purple-300"><strong>SQLite</strong><br />Gem rækken</div>
+
+</div>
+
+- Metoderne kan være almindelig CRUD eller mere målrettede opslag, fx `GetPlayerWithCharacters`. Det opslag kan bruge både `Player` og `Character`.
+- En handling som `SellItem` skal stadig gennemføres som én Transaction. At dele dataadgangen op i klasser ændrer ikke behovet for at gemme de to ændringer samlet.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Kan vi udvikle mod spillerdata uden SQLite?
+
+</div>
+
+- Et Repository gør konsolkoden kortere. Konsollen vælger stadig SQLite, når den opretter Repository-objektet.
+
+<div class="grid grid-cols-[1.55fr_1fr] gap-3 mt-2 items-start">
+
+<div class="min-w-0 [&_.slidev-code]:text-[13px]">
+
+```csharp {all|1-2}
+var repository =
+    new SqlitePlayerRepository(connectionString);
+
+Player? player = repository.GetPlayerById(playerId);
+```
+
+</div>
+
+<div class="grid gap-2 min-w-0">
+
+<div v-click="1" class="bg-amber-900/20 border border-amber-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-amber-300 font-semibold mb-1">Afhængigheden ligger i oprettelsen</div>
+
+- Udtrykket <span v-mark.underline.amber="1">new SqlitePlayerRepository</span> binder opstarten til den konkrete klasse.
+
+</div>
+
+<div v-click="1" class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-purple-300 font-semibold mb-1">Udviklingssituationen</div>
+
+- Vi vil afprøve validering og gemmeadfærd, før en databasefil er klar. Hvilke metoder skal en anden implementation kunne levere?
+
+</div>
+
+</div>
+
+</div>
+
+<div class="flex items-center justify-center gap-2 mt-2 text-sm">
+
+<div class="bg-blue-900/20 border border-blue-400/60 text-blue-300 rounded-lg px-3 py-2 font-semibold">Program.cs</div>
+<div class="text-teal-300">→</div>
+<div class="bg-amber-900/20 border border-amber-400/60 text-amber-300 rounded-lg px-3 py-2 font-semibold">SqlitePlayerRepository</div>
+<div class="text-teal-300">→</div>
+<div class="bg-purple-900/20 border border-purple-400/60 text-purple-300 rounded-lg px-3 py-2 font-semibold">SQLite-fil</div>
+
+</div>
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Interface som kontrakt
+
+</div>
+
+- Hvilke operationer skal en anden implementation kunne levere? Vi bruger signaturerne fra vores konkrete Repository.
+
+<div class="grid grid-cols-[1.55fr_1fr] gap-3 mt-2 items-start">
+
+<div class="min-w-0 [&_.slidev-code]:text-[13px]">
+
+```csharp
+public interface IPlayerRepository
+{
+    Player? GetPlayerById(long id);
+    List<Player> GetAllPlayers();
+    long CreatePlayer(Player player);
+    bool UpdatePlayer(Player player);
+    bool DeletePlayer(long id);
+}
+```
+
+</div>
+
+<div class="grid gap-2 min-w-0">
+
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-purple-300 font-semibold mb-1">Kontrakten omfatter også adfærd</div>
+
+- Et ukendt ID giver `null`.
+- Oprettelse returnerer det nye `PlayerID`.
+- En ændring gemmes gennem `UpdatePlayer`. Metoden returnerer `false`, hvis spilleren mangler.
+
+</div>
+
+</div>
+
+</div>
+
+- C# kontrollerer signaturerne. Vi skal selv dokumentere og afprøve adfærden. SQLite kan fx afvise et dubleret Username med `UNIQUE`. InMemory gør det kun, hvis vi selv implementerer reglen.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# SQLite implementerer kontrakten
+
+</div>
+
+- I C# tilføjer vi `: IPlayerRepository` til den eksisterende klassedeklaration.
+
+```mermaid {scale: 0.78}
+classDiagram
+direction LR
+    class IPlayerRepository {
+        <<interface>>
+        +GetPlayerById(id : long) Player
+        +GetAllPlayers() List~Player~
+        +CreatePlayer(player : Player) long
+        +UpdatePlayer(player : Player) bool
+        +DeletePlayer(id : long) bool
+    }
+    class SqlitePlayerRepository {
+        -connectionString : string
+        +SqlitePlayerRepository(connectionString : string)
+        +GetPlayerById(id : long) Player
+        +GetAllPlayers() List~Player~
+        +CreatePlayer(player : Player) long
+        +UpdatePlayer(player : Player) bool
+        +DeletePlayer(id : long) bool
+        -MapPlayer(reader : SqliteDataReader) Player
+    }
+    IPlayerRepository <|.. SqlitePlayerRepository
+```
+
+- Klassens fem offentlige operationer opfylder kontrakten. Connection String og mappingmetoden hører til implementationen.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Interface som datatype
+
+</div>
+
+- En variabel af typen `IPlayerRepository` kan referere til et objekt fra en klasse, som implementerer interfacet.
+
+<div class="grid grid-cols-[1.55fr_1fr] gap-3 mt-2 items-start">
+
+<div class="min-w-0 [&_.slidev-code]:text-[13px]">
+
+```csharp {all|1|2|4}
+IPlayerRepository repository =
+    new SqlitePlayerRepository(connectionString);
+
+Player? player = repository.GetPlayerById(playerId);
+```
+
+</div>
+
+<div class="grid gap-2 min-w-0">
+
+<div v-click="1" class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-blue-300 font-semibold mb-1">Typen på variablen</div>
+
+- <span v-mark.underline.blue="1">IPlayerRepository</span> afgør, hvilke metoder vi kan kalde gennem variablen.
+
+</div>
+
+<div v-click="2" class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-purple-300 font-semibold mb-1">Objektets konkrete type</div>
+
+- <span v-mark.underline.purple="2">SqlitePlayerRepository</span> afgør, hvilken implementation der kører.
+
+</div>
+
+<div v-click="3" class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-teal-300 font-semibold mb-1">Metodekald</div>
+
+- Kaldet går gennem interfacet. SQLite-klassen udfører opslaget.
+
+</div>
+
+</div>
+
+</div>
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Samme kontrakt, forskellige måder at gemme på
+
+</div>
+
+- Vi vælger en implementation ved opstart. Koden, der finder eller gemmer en spiller, bruger `IPlayerRepository`.
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-blue-300 font-semibold mb-1">Med SQLite</div>
+
+```csharp
+IPlayerRepository repository =
+    new SqlitePlayerRepository(connectionString);
+```
+
+</div>
+
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-purple-300 font-semibold mb-1">Med spillere i hukommelsen</div>
+
+```csharp
+IPlayerRepository repository =
+    new InMemoryPlayerRepository();
+```
+
+</div>
+
+</div>
+
+<div class="grid grid-cols-[1fr_auto_1fr_auto_1.5fr] gap-2 mt-3 mb-2 items-center text-center text-sm">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-blue-300">Kaldested<br /><code>GetPlayerById(7)</code></div>
+<div class="text-teal-300">→</div>
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-teal-300"><code>IPlayerRepository</code><br />Samme kontrakt</div>
+<div class="text-teal-300">→</div>
+<div class="grid gap-1">
+  <div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-1 text-purple-300">SQLite · rækker i en database</div>
+  <div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-1 text-purple-300">InMemory · objekter i hukommelsen</div>
+  <div class="bg-slate-800/60 border border-slate-600 rounded-lg p-1">Andre muligheder · JSON-fil eller anden database</div>
+</div>
+
+</div>
+
+- Ved opstart vælger vi én af mulighederne til dette kaldested. Valget ændrer, hvor og hvordan data gemmes. Implementationerne følger samme kontrakt.
+- Vi bruger InMemory som eksempel på et alternativ. Det gør det muligt at afprøve brugerhandlingen uden at have en databasefil klar.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# To klasser implementerer samme interface
+
+</div>
+
+- Begge klasser implementerer alle fem operationer. Deres interne data og hjælpemetoder afspejler den valgte form for lagring.
+
+```mermaid {scale: 0.66}
+classDiagram
+direction TB
+    class IPlayerRepository {
+        <<interface>>
+        +GetPlayerById(id : long) Player
+        +GetAllPlayers() List~Player~
+        +CreatePlayer(player : Player) long
+        +UpdatePlayer(player : Player) bool
+        +DeletePlayer(id : long) bool
+    }
+    class SqlitePlayerRepository {
+        -connectionString : string
+        +SqlitePlayerRepository(connectionString : string)
+        +GetPlayerById(id : long) Player
+        +GetAllPlayers() List~Player~
+        +CreatePlayer(player : Player) long
+        +UpdatePlayer(player : Player) bool
+        +DeletePlayer(id : long) bool
+        -MapPlayer(reader : SqliteDataReader) Player
+    }
+    class InMemoryPlayerRepository {
+        -players : Dictionary
+        -nextPlayerId : long
+        +GetPlayerById(id : long) Player
+        +GetAllPlayers() List~Player~
+        +CreatePlayer(player : Player) long
+        +UpdatePlayer(player : Player) bool
+        +DeletePlayer(id : long) bool
+    }
+    IPlayerRepository <|.. SqlitePlayerRepository
+    IPlayerRepository <|.. InMemoryPlayerRepository
+```
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Hvor placerer vi de to implementationer?
+
+</div>
+
+- Vi beholder `SqlitePlayerRepository.cs` og tilføjer to filer til den samme mappe.
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start text-sm">
+
+<div>
+
+```text
+RealmQuest/
+├── Program.cs
+├── Models/
+│   └── Player.cs
+└── Repositories/
+    ├── IPlayerRepository.cs
+    ├── SqlitePlayerRepository.cs
+    └── InMemoryPlayerRepository.cs
+```
+
+</div>
+
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-3">
+
+- Interfacet er fælles. Hver implementation ligger i sin egen klasse og fil.
+- Kaldestedet bruger `IPlayerRepository`. En JSON- eller databaseimplementation kan tilføjes i en ny fil og vælges ved opstart.
+
+</div>
+
+</div>
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# InMemory · Første forsøg på et opslag
+
+</div>
+
+- Vi starter med én spiller i en Dictionary. Hver nøgle er et `PlayerID`, og værdien er et `Player`-objekt. Hvad sker der, hvis vi returnerer værdien direkte?
+
+<div class="grid grid-cols-[1.55fr_1fr] gap-3 mt-2 items-start">
+
+<div class="min-w-0 [&_.slidev-code]:text-[13px]">
+
+```csharp {all|2-5|7-10}
+// Udsnit af InMemoryPlayerRepository
+private readonly Dictionary<long, Player> players = new()
+{
+    [7] = new Player { PlayerID = 7, Username = "Ember" }
+};
+
+public Player? GetPlayerById(long id)
+{
+    return players.TryGetValue(id, out var stored) ? stored : null;
+}
+```
+
+</div>
+
+<div class="grid gap-2 text-sm">
+
+<div v-click="1" class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2">
+
+- Opslag med ID 7 finder profilen Ember.
+
+</div>
+
+<div v-click="2" class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2">
+
+- Vi returnerer den fundne `Player`. På næste slide ændrer vi brugernavnet fra kaldestedet og prøver at slå spilleren op igen.
+
+</div>
+
+</div>
+
+</div>
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# InMemory · To referencer til samme objekt
+
+</div>
+
+- Vi aftalte, at et nyt opslag først skal vise en ændring, når vi har kaldt `UpdatePlayer`. Hvad sker der med den første implementation?
+
+<div class="grid grid-cols-[1fr_auto_1.2fr] gap-3 mt-2 items-center text-sm">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2">
+
+<div class="text-blue-300 font-semibold mb-1">Program.cs</div>
+
+- Den lokale variabel `player` har en reference til **objekt A**.
+
+</div>
+
+<div class="text-blue-300 text-xl">⟶</div>
+
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2">
+
+<div class="text-purple-300 font-semibold mb-1">InMemoryPlayerRepository</div>
+
+<div class="font-mono">players[7] → <strong>objekt A</strong></div>
+<div class="font-mono">Username = <span v-if="$clicks === 0">Ember</span><span v-else v-mark.underline.amber="1">EmberKnight</span></div>
+
+</div>
+
+</div>
+
+```csharp {all|3-4}
+Player? player = repository.GetPlayerById(7);
+if (player is null) return;
+player.Username = "EmberKnight";
+Console.WriteLine(repository.GetPlayerById(7)?.Username);
+```
+
+<div v-click="1" class="mt-1 text-sm">
+
+- **Forventet:** Ember. **Faktisk:** EmberKnight.
+- Linjen ændrer objekt A direkte. Dictionary’en refererer allerede til A, så det nye opslag ser ændringen, selvom `UpdatePlayer` aldrig blev kaldt.
+
+</div>
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# InMemory · Kopiér ved opslag og gemning
+
+</div>
+
+- Vi følger spiller 7. Repository’et og kaldestedet har hver sin udgave af spilleren.
+
+<div class="grid grid-cols-3 gap-3 mt-3 items-start text-sm">
+
+<div class="rounded-lg border border-slate-600 bg-slate-800/60 p-2">
+
+<div class="text-teal-300 font-semibold mb-2">1. Hent spilleren</div>
+<div class="font-mono text-xs mb-2">GetPlayerById(7)</div>
+
+<div class="rounded border border-blue-400/60 bg-blue-900/20 p-2 mb-2">
+<div class="text-blue-300 font-semibold">Program.cs</div>
+<div>Objekt B · <strong>Ember</strong></div>
+</div>
+
+<div class="rounded border border-purple-400/60 bg-purple-900/20 p-2">
+<div class="text-purple-300 font-semibold">Repository · players[7]</div>
+<div>Objekt A · <strong>Ember</strong></div>
+</div>
+
+- Opslaget returnerer B, en kopi af A.
+
+</div>
+
+<div class="rounded-lg border border-slate-600 bg-slate-800/60 p-2">
+
+<div class="text-amber-300 font-semibold mb-2">2. Ændr den lokale kopi</div>
+<div class="font-mono text-xs mb-2">player.Username = "EmberKnight"</div>
+
+<div class="rounded border border-blue-400/60 bg-blue-900/20 p-2 mb-2">
+<div class="text-blue-300 font-semibold">Program.cs</div>
+<div>Objekt B · <strong>EmberKnight</strong></div>
+</div>
+
+<div class="rounded border border-purple-400/60 bg-purple-900/20 p-2">
+<div class="text-purple-300 font-semibold">Repository · players[7]</div>
+<div>Objekt A · <strong>Ember</strong></div>
+</div>
+
+- Et nyt opslag giver stadig Ember.
+
+</div>
+
+<div class="rounded-lg border border-slate-600 bg-slate-800/60 p-2">
+
+<div class="text-green-300 font-semibold mb-2">3. Gem ændringen</div>
+<div class="font-mono text-xs mb-2">UpdatePlayer(player)</div>
+
+<div class="rounded border border-blue-400/60 bg-blue-900/20 p-2 mb-2">
+<div class="text-blue-300 font-semibold">Program.cs</div>
+<div>Objekt B · <strong>EmberKnight</strong></div>
+</div>
+
+<div class="rounded border border-purple-400/60 bg-purple-900/20 p-2">
+<div class="text-purple-300 font-semibold">Repository · players[7]</div>
+<div>Objekt C · <strong>EmberKnight</strong></div>
+</div>
+
+- Repository’et gemmer C, en kopi af B. Et nyt opslag giver nu EmberKnight.
+
+</div>
+
+</div>
+
+- `Program.cs` beholder B. Ændrer vi B igen, skal vi kalde `UpdatePlayer` igen for at gemme ændringen.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Hvor skal InMemory tage en kopi?
+
+</div>
+
+- Her er de to steder i implementationen, hvor vi bruger kopier. Kaldestedet bruger stadig de samme to metoder fra `IPlayerRepository`.
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start text-sm">
+
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2">
+
+<div class="text-purple-300 font-semibold mb-1">GetPlayerById</div>
+
+```csharp
+return players.TryGetValue(id, out var stored)
+    ? CopyPlayer(stored)
+    : null;
+```
+
+- Ved et opslag får kaldestedet sin egen kopi.
+
+</div>
+
+<div class="bg-green-900/20 border border-green-400/60 rounded-lg p-2">
+
+<div class="text-green-300 font-semibold mb-1">UpdatePlayer</div>
+
+```csharp
+if (!players.TryGetValue(player.PlayerID, out var stored))
+    return false;
+
+Player updated = CopyPlayer(stored);
+updated.Username = player.Username;
+updated.Email = player.Email;
+players[player.PlayerID] = updated;
+return true;
+```
+
+- Repository’et kopierer den gemte spiller og ændrer kun Username og Email. CreatedDate og Characters bevares.
+
+</div>
+
+</div>
+
+- Før `UpdatePlayer` giver et nyt opslag **Ember**. Efter kaldet giver det **EmberKnight**.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# CopyPlayer opretter et nyt objekt
+
+</div>
+
+- Dagens `Player` har fire scalar properties og en Navigation Property til `Characters`. Kopien får sin egen liste og egne karakterobjekter.
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start text-sm">
+
+<div class="min-w-0 [&_.slidev-code]:text-[13px]">
+
+```csharp
+private static Player CopyPlayer(Player source) => new Player
+{
+    PlayerID = source.PlayerID,
+    Username = source.Username,
+    Email = source.Email,
+    CreatedDate = source.CreatedDate,
+    Characters = CopyCharacters(source.Characters)
+};
+```
+
+</div>
+
+<div class="min-w-0 [&_.slidev-code]:text-[13px]">
+
+```csharp
+private static List<CharacterSummary> CopyCharacters(
+    List<CharacterSummary> source)
+{
+    var copy = new List<CharacterSummary>();
+    foreach (var character in source)
+        copy.Add(new CharacterSummary
+        {
+            CharacterID = character.CharacterID,
+            Name = character.Name,
+            Level = character.Level
+        });
+    return copy;
+}
+```
+
+</div>
+
+</div>
+
+- Det er en **Deep Copy** for modellen her. En tom liste kopieres til en ny, tom liste. Strenge kan deles, fordi de ikke kan ændres.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Hvornår giver et servicelag mening?
+
+</div>
+
+- `Program.cs` kan stadig bruge `IPlayerRepository` direkte. Så ligger validering og omdøbning i kaldestedet, som vi viste tidligere.
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-blue-300 font-semibold mb-1">Med handlingen i Program.cs</div>
+
+```mermaid {scale: 0.62}
+classDiagram
+direction TB
+class Program
+class IPlayerRepository {
+    <<interface>>
+}
+Program ..> IPlayerRepository
+```
+
+- Konsolprogrammet ejer reglerne for omdøbning og viser resultatet.
+
+</div>
+
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-teal-300 font-semibold mb-1">Med en delt PlayerService</div>
+
+```mermaid {scale: 0.62}
+classDiagram
+direction TB
+class Program
+class PlayerService
+class IPlayerRepository {
+    <<interface>>
+}
+Program ..> PlayerService
+PlayerService ..> IPlayerRepository
+```
+
+- Vi flytter selve omdøbningen, hvis flere kaldesteder skal bruge de samme regler. Kaldestedet viser stadig resultatet.
+
+</div>
+
+</div>
+
+- Vi vælger servicevarianten og ser derefter, hvor Repository’et oprettes.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Opret PlayerService
+
+</div>
+
+- Vi opretter klassen i `Services/PlayerService.cs`. Først får den et felt til Repository’et og en constructor.
+
+```csharp
+public class PlayerService
+{
+    private readonly IPlayerRepository repository;
+
+    public PlayerService(string connectionString)
+    {
+        repository = new SqlitePlayerRepository(connectionString);
+    }
+}
+```
+
+- Constructoren vælger og opretter selv `SqlitePlayerRepository`. Hvad skal vi flytte, hvis opstarten i stedet skal kunne vælge InMemory?
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Opret eller modtag din afhængighed
+
+</div>
+
+- Før opretter `PlayerService` selv SQLite-implementationen. Vi flytter valget til `Program.cs`, så servicen kan modtage den valgte implementation.
+
+<div class="grid grid-cols-[1.55fr_1fr] gap-3 mt-2 items-start">
+
+<div class="min-w-0 [&_.slidev-code]:text-[13px]">
+
+````md magic-move
+```csharp
+public class PlayerService
+{
+    private readonly IPlayerRepository repository;
+
+    public PlayerService(string connectionString)
+    {
+        repository = new SqlitePlayerRepository(connectionString);
+    }
+}
+```
+
+```csharp
+// Program.cs
+IPlayerRepository repository =
+    new SqlitePlayerRepository(connectionString);
+var service = new PlayerService(repository);
+
+// PlayerService.cs
+public class PlayerService
+{
+    private readonly IPlayerRepository repository;
+
+    public PlayerService(IPlayerRepository repository)
+    {
+        this.repository = repository;
+    }
+}
+```
+````
+
+</div>
+
+<div class="grid gap-2 min-w-0">
+
+<div class="bg-amber-900/20 border border-amber-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-amber-300 font-semibold mb-1">Før</div>
+
+- Servicen vælger og opretter SQLite-udgaven.
+
+</div>
+
+<div v-click="1" class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-teal-300 font-semibold mb-1">Efter</div>
+
+- Opstarten vælger implementationen og giver den til servicen. Det er **Constructor Injection**.
+
+</div>
+
+</div>
+
+</div>
+
+- Nu kommer Repository’et udefra. Vi kan tilføje spillerhandlinger med de samme kald gennem `IPlayerRepository`.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Tilføj TryRenameProfile til PlayerService
+
+</div>
+
+- Nu får servicen sit Repository gennem constructoren. Vi flytter den kendte omdøbning ind som en metode i `PlayerService`.
+
+<div class="grid grid-cols-[1.7fr_1fr] gap-3 mt-2 items-start">
+
+<div class="min-w-0 [&_.slidev-code]:text-[13px]">
+
+```csharp
+public bool TryRenameProfile(long playerId, string newUsername)
+{
+    if (string.IsNullOrWhiteSpace(newUsername))
+        return false;
+
+    Player? player = repository.GetPlayerById(playerId);
+    if (player is null)
+        return false;
+
+    player.Username = newUsername;
+    return repository.UpdatePlayer(player);
+}
+```
+
+</div>
+
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-sm">
+
+- Metoden bruger det felt, constructoren satte på det forrige slide.
+- Samme metode kan bruges med SQLite og InMemory.
+- Kaldestedet bruger resultatet til at vise en besked.
+
+</div>
+
+</div>
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Hvem kan modtage et Repository?
+
+</div>
+
+- Alle klasser, der har brug for spillerdata, kan modtage et `IPlayerRepository`. Vi viser `PlayerService`, fordi konsolapplikationen og MonoGame har brug for den samme regel for ændring af brugernavn.
+
+<div class="grid grid-cols-2 gap-3 mt-3 text-sm">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-3">
+
+<div class="text-blue-300 font-semibold mb-1">Klasse med sin egen spillerhandling</div>
+
+```csharp
+public PlayerManager(IPlayerRepository repository)
+{
+    this.repository = repository;
+}
+```
+
+- Hvis manageren selv er ansvarlig for et opslag, kan den modtage Repository’et direkte.
+
+</div>
+
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-3">
+
+<div class="text-teal-300 font-semibold mb-1">Klasse, der genbruger en handling</div>
+
+```csharp
+public PlayerManager(PlayerService playerService)
+{
+    this.playerService = playerService;
+}
+```
+
+- I eksemplet modtager manageren servicen. Servicen håndterer reglen og bruger Repository’et.
+
+</div>
+
+</div>
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Tre måder at give en klasse en afhængighed
+
+</div>
+
+- **Dependency Injection** betyder, at den kaldende kode leverer en afhængighed. I disse tre eksempler leverer kaldestedet det samme `IPlayerRepository`.
+
+<div class="grid grid-cols-3 gap-3 mt-2 items-start">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-blue-300 font-semibold mb-1">Constructor Injection</div>
+
+```csharp
+var service = new PlayerService(
+    repository);
+```
+
+- Leveres, når objektet oprettes. Vores service skal bruge Repository’et til sit arbejde, så vi bruger denne form.
+
+</div>
+
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-teal-300 font-semibold mb-1">Method Injection</div>
+
+```csharp
+service.TryRenameProfile(
+    repository, playerId, newUsername);
+```
+
+- Leveres som parameter til den enkelte operation. Kaldet kan vælge en anden implementation næste gang.
+
+</div>
+
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-purple-300 font-semibold mb-1">Property Injection</div>
+
+```csharp
+service.Repository = repository;
+service.TryRenameProfile(
+    playerId, newUsername);
+```
+
+- Tildeles en property. Med en almindelig setter skal den sættes, inden metoden kaldes.
+
+</div>
+
+</div>
+
+<div class="mt-2 text-sm">
+
+<div class="grid grid-cols-3 gap-3 text-center text-sm">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2">Repository → <strong>Ny service</strong><br />Ved oprettelse</div>
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2">Repository → <strong>Metodekald</strong><br />Ved den enkelte handling</div>
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2">Repository → <strong>Property</strong><br />På en eksisterende service</div>
+
+</div>
+
+</div>
+
+- Kaldestederne viser tre alternative udgaver af servicen. Constructor Injection er det typiske valg for en obligatorisk afhængighed. Her kan vi først oprette servicen, når vi har et Repository at give den.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Dependency Inversion · Hvem afhænger af hvem?
+
+</div>
+
+- `PlayerService` har et felt af typen `IPlayerRepository` i begge udgaver. Det, vi flytter, er oprettelsen af det konkrete objekt.
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start">
+
+<div class="bg-amber-900/20 border border-amber-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-amber-300 font-semibold mb-1">Før · servicen opretter Repository’et</div>
+
+- Metoderne kalder gennem `IPlayerRepository`. Constructorens `new SqlitePlayerRepository(...)` giver også servicen en direkte afhængighed af SQLite-klassen.
+
+</div>
+
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-teal-300 font-semibold mb-1">Efter · servicen modtager Repository’et</div>
+
+- `PlayerService` modtager et `IPlayerRepository` gennem sin constructor. Servicen behøver derfor kun at kende interfacet.
+
+</div>
+
+</div>
+
+```mermaid {scale: 0.66}
+classDiagram
+direction LR
+class IPlayerRepository {
+    <<interface>>
+}
+PlayerService ..> IPlayerRepository
+IPlayerRepository <|.. SqlitePlayerRepository
+```
+
+- **Dependency Inversion** ses, når applikationslaget bruger sin kontrakt, og SQLite-klassen implementerer den. **Constructor Injection** lader servicen modtage implementationen fra opstarten.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Hvor ligger kontrakten, servicen og implementationerne?
+
+</div>
+
+- Når vi har bygget begge implementationer og flyttet brugerhandlingen til en service, kan konsolprojektet fx se sådan ud.
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start text-sm">
+
+<div>
+
+```text
+RealmQuest/
+├── Program.cs
+├── Models/
+│   └── Player.cs
+├── Repositories/
+│   ├── IPlayerRepository.cs
+│   ├── SqlitePlayerRepository.cs
+│   └── InMemoryPlayerRepository.cs
+└── Services/
+    └── PlayerService.cs
+```
+
+</div>
+
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2">
+
+- `Repositories/` samler kontrakten og de to måder at hente og gemme spillerdata på.
+- `Services/` indeholder reglen og handlingen for ændringen af brugernavnet.
+- `Program.cs` vælger en implementation, opretter servicen og kører konsolprogrammet.
+
+</div>
+
+</div>
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Hvad skal vi kunne afprøve uafhængigt af databasen?
+
+</div>
+
+- Vi vil kunne afprøve reglen og resultatet af ændringen af brugernavnet uden at klargøre en databasefil eller køre SQL.
+
+<div class="grid grid-cols-3 gap-3 mt-2 items-start">
+
+<div class="bg-amber-900/20 border border-amber-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-amber-300 font-semibold mb-1">Tomt brugernavn</div>
+
+- Servicen returnerer `false`.
+- Det gemte brugernavn er uændret.
+
+</div>
+
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-purple-300 font-semibold mb-1">Ukendt spiller</div>
+
+- Servicen returnerer `false`.
+- Ingen spiller bliver oprettet.
+
+</div>
+
+<div class="bg-green-900/20 border border-green-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-green-300 font-semibold mb-1">Gyldig ændring</div>
+
+- Servicen returnerer `true`.
+- Et nyt opslag giver det nye brugernavn.
+
+</div>
+
+</div>
+
+- Det er spørgsmål til brugerhandlingen og dens Business Logic. For SQLite har vi også spørgsmål til SQL, mapping og persistens.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Praktisk afprøvning · Kør med InMemory
+
+</div>
+
+- Vi giver `PlayerService` et InMemory-Repository med én kendt spiller. Kør koden fra `Program.cs`, og se resultatet i konsollen.
+
+<div class="grid grid-cols-[1.55fr_1fr] gap-3 mt-2 items-start">
+
+<div class="min-w-0 [&_.slidev-code]:text-[13px]">
+
+```csharp
+IPlayerRepository repository =
+    new InMemoryPlayerRepository();
+long id = repository.CreatePlayer(seedPlayer);
+var service = new PlayerService(repository);
+
+bool saved = service.TryRenameProfile(id, "EmberKnight");
+
+bool passed = saved &&
+    repository.GetPlayerById(id)?.Username == "EmberKnight";
+
+Console.WriteLine(passed ? "Bestået" : "Fejlet");
+```
+
+</div>
+
+<div class="grid gap-2 min-w-0">
+
+<div class="bg-green-900/20 border border-green-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-green-300 font-semibold mb-1">Forbered, udfør, kontrollér</div>
+
+- Klargør en frisk spiller og Repository.
+- Kald den metode, der afprøves.
+- Sammenlign resultat og gemt brugernavn med det forventede.
+
+</div>
+
+</div>
+
+</div>
+
+- Udsnittet bruger en `seedPlayer` med gyldige data. Gentag med frisk tilstand for tomt brugernavn og ukendt ID.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Praktisk afprøvning · Kør med SQLite
+
+</div>
+
+- Kør samme handling med `SqlitePlayerRepository`. Brug en separat kopi af RealmQuest-databasen, så du har et kendt udgangspunkt.
+
+<div class="flex items-center justify-center gap-2 mt-2 mb-2 text-sm">
+
+<div class="bg-blue-900/20 border border-blue-400/60 text-blue-300 rounded-lg px-3 py-2 font-semibold">Testen opretter og opdaterer en spiller</div>
+<div class="text-teal-300">→</div>
+<div class="bg-teal-900/20 border border-teal-400/60 text-teal-300 rounded-lg px-3 py-2 font-semibold">Repository udfører SQL</div>
+<div class="text-teal-300">→</div>
+<div class="bg-purple-900/20 border border-purple-400/60 text-purple-300 rounded-lg px-3 py-2 font-semibold">Et nyt opslag læser den gemte række</div>
+
+</div>
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-blue-300 font-semibold mb-1">InMemory · Kontrollér brugerhandlingen</div>
+
+- Afprøver brugerhandlingen og dens regler med kontrollerede data.
+
+</div>
+
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-purple-300 font-semibold mb-1">SQLite · Kontrollér også databaseadgangen</div>
+
+- Afprøver SQL, parameterbinding og mapping mod schemaet.
+- Kontrollér fx, at ID og ændret brugernavn kan læses tilbage via en ny Connection.
+
+</div>
+
+</div>
+
+- En forkert regel for brugernavn kan opdages med InMemory. Et forkert kolonnenavn opdages, når SQLite udfører forespørgslen.
+- De samme scenarier kan senere automatiseres som Unit Tests og Integration Tests. Her kører vi dem i konsollen.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Samme dataadgang i Program.cs og GameWorld
+
+</div>
+
+- Repository’et arbejder med spillerdata. Konsolapplikationen kan samle afhængighederne i `Program.cs`, og et MonoGame-spil kan gøre det i `GameWorld`.
+
+<div class="grid grid-cols-2 gap-3 mt-2 text-sm items-start">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2">
+
+<div class="text-blue-300 font-semibold mb-1">Konsolapplikation · Program.cs</div>
+
+```csharp
+IPlayerRepository repository =
+    new SqlitePlayerRepository(connectionString);
+var playerService = new PlayerService(repository);
+```
+
+- Konsolens handlinger bruger `playerService`.
+
+</div>
+
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2">
+
+<div class="text-purple-300 font-semibold mb-1">MonoGame · GameWorld</div>
+
+```csharp
+IPlayerRepository repository =
+    new SqlitePlayerRepository(connectionString);
+var playerService = new PlayerService(repository);
+playerManager = new PlayerManager(playerService);
+```
+
+- `PlayerManager` modtager servicen gennem sin constructor.
+
+</div>
+
+</div>
+
+<div class="flex items-center justify-center gap-2 mt-3 text-sm">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-blue-300">Konsolhandling eller PlayerManager</div>
+<div class="text-teal-300">→</div>
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-teal-300">Samme PlayerService</div>
+<div class="text-teal-300">→</div>
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-purple-300">Samme IPlayerRepository</div>
+
+</div>
+
+- Begge steder genbruger vi de samme klasser og metoder til spillerdata. Opstartskoden vælger implementationen og giver den videre til de klasser, der har brug for den.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Game State og Persistent State
+
+</div>
+
+- I MonoGame kan spilleren ændre sit profilnavn. Følg, hvor værdien ligger, fra profilen åbnes, til spilleren gemmer.
+
+<div class="grid grid-cols-3 gap-3 mt-3 text-sm items-start">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2">
+<div class="text-blue-300 font-semibold mb-1">1. Åbn profilen</div>
+
+- **Game State:** Redigeringsfeltet viser Ember.
+- **Persistent State:** SQLite har Ember.
+
+</div>
+
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2">
+<div class="text-purple-300 font-semibold mb-1">2. Redigér navnet</div>
+
+- **Game State:** Udkastet er EmberKnight.
+- **Persistent State:** SQLite har stadig Ember.
+
+</div>
+
+<div class="bg-green-900/20 border border-green-400/60 rounded-lg p-2">
+<div class="text-green-300 font-semibold mb-1">3. Gem ændringen</div>
+
+- Servicen gemmer gennem Repository’et.
+- Efter et vellykket kald har SQLite EmberKnight, også næste gang spillet åbnes.
+
+</div>
+
+</div>
+
+- **Game State** er den tilstand, spillet arbejder med i hukommelsen. **Persistent State** er de data, der er gemt og kan indlæses igen efter genstart.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Databaseadgang i Game Loop
+
+</div>
+
+- Lav opslag, når profilen åbnes. Gem, når spilleren vælger **Gem**. De øvrige opdateringer kan bruge den tilstand, spillet allerede har indlæst.
+
+<div class="flex items-center justify-center gap-2 mt-3 text-sm">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-blue-300">Update · læs input</div>
+<div class="text-teal-300">→</div>
+<div class="bg-amber-900/20 border border-amber-400/60 rounded-lg p-2 text-amber-300">Gem trykket? · ét Repository-kald</div>
+<div class="text-teal-300">→</div>
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-purple-300">Draw · vis tilstand og feedback</div>
+
+</div>
+
+<div class="grid grid-cols-2 gap-3 mt-3 text-sm items-start">
+
+<div class="bg-amber-900/20 border border-amber-400/60 rounded-lg p-2">
+
+- Et synkront databasekald bruger tid i den opdatering, der udfører det. En gemmehandling skal udløse ét kald, selvom tasten holdes nede over flere opdateringer.
+
+</div>
+
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2">
+
+- `Draw` viser udkastet og den seneste status fra hukommelsen. Et opslag i hver `Draw` eller `Update` ville gentage arbejdet, selv når intet har ændret sig.
+
+</div>
+
+</div>
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Øvelse 2 – Refactor RealmQuests dataadgang
+
+</div>
+
+- Åbn projektet med Player-CRUD fra dag 1 samt spilleropslag, inventory og salg fra Øvelse 1. Brug den udleverede fungerende kode, hvis noget mangler, og arbejd med en kopi af RealmQuest-databasen.
+- Flyt både CRUD, de relationelle opslag og `SellItem` til Repositories. Genbrug de SQL-forespørgsler, mappings og Transactions, der allerede virker.
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-blue-300 font-semibold mb-1">Spillerprofiler</div>
+
+- `IPlayerRepository` og `SqlitePlayerRepository`.
+- Player-CRUD og opslag med spillerens karakterer.
+
+</div>
+
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-purple-300 font-semibold mb-1">Inventory</div>
+
+- `IInventoryRepository` og `SqliteInventoryRepository`.
+- Indlæsning af inventory og salg af et item.
+
+</div>
+
+</div>
+
+- Del 1–4 er kerneopgaven med SQLite. Skitsér først, hvilke operationer og tabeller hvert Repository skal bruge. I kan vælge en anden opdeling, hvis I kan begrunde den og bevare adfærden.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Del 1 · Player-CRUD og relationel mapping
+
+</div>
+
+- Flyt de fem CRUD-metoder fra dag 1 til `SqlitePlayerRepository`. Tilføj `GetPlayerWithCharacters` fra Øvelse 1 til kontrakten og implementationen.
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-blue-300 font-semibold mb-1">Genbrug opslaget fra Øvelse 1</div>
+
+- Genbrug én løsning fra Øvelse 1. Hvis jeres JOIN-metode hedder `GetPlayerWithJoin`, kan den være implementationen af kontraktens `GetPlayerWithCharacters`.
+- Et opslag skal stadig give ét Player-objekt med de tilhørende karakterer. For en spiller uden karakterer skal listen være tom.
+
+</div>
+
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-teal-300 font-semibold mb-1">Bevar metoderne og deres resultater</div>
+
+- Genbrug Connection String, parameterbinding og mapping.
+- Et ukendt spiller-ID giver `null`. Oprettelse, opdatering og sletning bevarer de returværdier, som konsolprogrammet bruger.
+
+</div>
+
+</div>
+
+- Begrund, hvorfor opslaget kan høre til spillerens Repository, selvom det læser fra både `Player` og `Character`.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Del 2 · Inventory og salg i én Transaction
+
+</div>
+
+- Flyt `GetInventory` og `SellItem` fra Øvelse 1 til `SqliteInventoryRepository`. Beskriv metoderne i `IInventoryRepository`.
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start">
+
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-purple-300 font-semibold mb-1">Indlæs inventory</div>
+
+- Genbrug JOIN mellem `CharacterItem` og `ItemType` og map resultatet til `InventoryEntry` og `ItemType`.
+- Kontrollér, at konsollen stadig viser antal og vareoplysninger samt den samlede salgsværdi, beregnet i C# ud fra de mappede objekter.
+
+</div>
+
+<div class="bg-amber-900/20 border border-amber-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-amber-300 font-semibold mb-1">Sælg ét item</div>
+
+- Genbrug den samme åbne Connection og den samme Transaction til de relaterede Commands.
+- Reducér Quantity og tilføj Gold samlet. Bevar kontrollen af Affected Rows og Rollback, hvis salget fejler.
+
+</div>
+
+</div>
+
+- Behold jeres afgrænsning fra Øvelse 1. Hvis I afviser salg ved Quantity under 2, må hverken Quantity eller Gold ændres.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Del 3 · Saml afhængighederne ved opstart
+
+</div>
+
+- Lad `Program.cs` vælge og oprette de to SQLite-implementationer. Lad den eksisterende programkode kalde gennem interfacene.
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start">
+
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-teal-300 font-semibold mb-1">Kaldested og Repository</div>
+
+- `Program.cs` beholder input og brugerfeedback.
+- Brug Constructor Injection, hvor en klasse som `PlayerService` skal bruge spillerdata. SQL, Connections, mapping og Transaction ligger i SQLite-implementationerne.
+
+</div>
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-blue-300 font-semibold mb-1">Valgfri udvidelse · InMemory</div>
+
+- Når SQLite virker, kan I udvide InMemory med `GetPlayerWithCharacters` og klargøre spillere med og uden karakterer.
+- Hent relationerne via `GetPlayerWithCharacters`, ligesom i SQLite. Lokale ændringer af en karakter må ikke ses ved næste opslag. `UpdatePlayer` gemmer fortsat kun Username og Email.
+
+</div>
+
+</div>
+
+- Inventory og salg afprøves mod SQLite i denne øvelse.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Del 4 · Vis, at refactoringen bevarer adfærden
+
+</div>
+
+- Kør de samme scenarier før og efter refactoringen. Vis resultatet i konsollen, og brug DB Browser til at kontrollere de gemte ændringer.
+
+<div class="grid grid-cols-2 gap-3 mt-2 items-start">
+
+<div class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-blue-300 font-semibold mb-1">Spiller og karakterer</div>
+
+- Hent en spiller med flere karakterer, en uden karakterer og et ukendt ID.
+- Kontrollér også oprettelse, listevisning, opdatering og sletning fra dag 1.
+- Ændr en hentet spillers brugernavn. Slå spilleren op før og efter `UpdatePlayer`, og kontrollér, at ændringen først ses efter gemning.
+
+</div>
+
+<div class="bg-green-900/20 border border-green-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-green-300 font-semibold mb-1">Inventory og salg</div>
+
+- Kontrollér vareoplysninger, Quantity og samlet salgsværdi før og efter flytningen.
+- Gennemfør et gyldigt salg. Notér Quantity og Gold igen, fremprovokér en fejl efter første UPDATE, og kontrollér, at begge værdier er uændrede efter Rollback. Fjern fejlkoden bagefter.
+
+</div>
+
+</div>
+
+- Vis mappestrukturen, og forklar én beslutning om, hvilke operationer I lagde i samme Repository. Valgfrit kan I kalde den samme spillerhandling fra MonoGame.
+
+---
+layout: default
+---
+
+<div class="text-blue-300">
+
+# Opsummering · Databaseprogrammering i RealmQuest
+
+</div>
+
+- Følg en handling fra spillet til databasen, og forklar, hvor beslutninger træffes, og hvor data gemmes.
+
+<div class="grid grid-cols-3 gap-3 mt-2 items-start">
+
+<div class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-purple-300 font-semibold mb-1">Relationer og Data Mapping</div>
+
+- Hvordan bliver en spillers karakterer eller inventory til objekter i C#?
+
+</div>
+
+<div class="bg-amber-900/20 border border-amber-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-amber-300 font-semibold mb-1">Transactions og Connections</div>
+
+- Hvorfor deler kommandoerne i `SellItem` Connection og Transaction?
+- Hvem ejer og frigiver forbindelsen?
+
+</div>
+
+<div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-sm">
+
+<div class="text-teal-300 font-semibold mb-1">Repository, DI og praktisk afprøvning</div>
+
+- Hvem vælger implementationen? Hvem modtager den?
+- Hvad kan InMemory-afprøvningen vise, og hvad kræver SQLite?
+
+</div>
+
+</div>
+
+- Den samme `PlayerService` og Repository-kode kan bruges fra en konsolapplikation og et MonoGame-spil.
+- På dag 3 sammenligner vi den manuelle databaseadgang med ORM og EF Core.

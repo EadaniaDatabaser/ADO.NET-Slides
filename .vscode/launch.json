@@ -16,6 +16,13 @@
             "cwd": "${workspaceFolder}"
         },
         {
+            "name": "Slidev: Day 3",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "npm run dev:day3",
+            "cwd": "${workspaceFolder}"
+        },
+        {
             "name": "Slidev: Build All",
             "type": "node-terminal",
             "request": "launch",
