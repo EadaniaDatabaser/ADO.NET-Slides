@@ -6408,6 +6408,7 @@ layout: default
 
 <div class="text-blue-300 font-semibold mb-1">Genbrug opslaget fra Øvelse 1</div>
 
+- Start med at flytte `GetPlayerById` og den tilhørende mapping til `Repositories/SqlitePlayerRepository.cs`. Kald metoden fra `Program.cs`, og kontrollér, at den stadig finder en kendt spiller og returnerer `null` for et ukendt ID. Flyt derefter de øvrige spilleroperationer.
 - Genbrug én løsning fra Øvelse 1. Hvis jeres JOIN-metode hedder `GetPlayerWithJoin`, kan den være implementationen af kontraktens `GetPlayerWithCharacters`.
 - Et opslag skal stadig give ét Player-objekt med de tilhørende karakterer. For en spiller uden karakterer skal listen være tom.
 
@@ -6446,6 +6447,7 @@ layout: default
 
 - Genbrug JOIN mellem `CharacterItem` og `ItemType` og map resultatet til `InventoryEntry` og `ItemType`.
 - Kontrollér, at konsollen stadig viser antal og vareoplysninger samt den samlede salgsværdi, beregnet i C# ud fra de mappede objekter.
+- Flyt også kontrolopslaget `GetGold` fra starteren til `SqliteInventoryRepository`, og tilføj det til `IInventoryRepository`. Brug det til at kontrollere `Gold` før og efter et salg.
 
 </div>
 
@@ -6453,8 +6455,7 @@ layout: default
 
 <div class="text-amber-300 font-semibold mb-1">Sælg ét item</div>
 
-- Genbrug den samme åbne Connection og den samme Transaction til de relaterede Commands.
-- Reducér Quantity og tilføj Gold samlet. Bevar kontrollen af Affected Rows og Rollback, hvis salget fejler.
+- Flyt `SellItem` med begge `UPDATE`-kommandoer. De skal bruge samme åbne forbindelse og samme transaktion. Behold kontrollen af antal ændrede rækker, og gennemfør først `Commit`, når begge opdateringer er lykkedes.
 
 </div>
 
@@ -6472,16 +6473,15 @@ layout: default
 
 </div>
 
-- Lad `Program.cs` vælge og oprette de to SQLite-implementationer. Lad den eksisterende programkode kalde gennem interfacene.
-
 <div class="grid grid-cols-2 gap-3 mt-2 items-start">
 
 <div class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2 text-sm">
 
 <div class="text-teal-300 font-semibold mb-1">Kaldested og Repository</div>
 
-- `Program.cs` beholder input og brugerfeedback.
-- Brug Constructor Injection, hvor en klasse som `PlayerService` skal bruge spillerdata. SQL, Connections, mapping og Transaction ligger i SQLite-implementationerne.
+`Program.cs` opretter `SqlitePlayerRepository` og `SqliteInventoryRepository` og kalder dem via `IPlayerRepository` og `IInventoryRepository`. Input og brugerfeedback bliver i `Program.cs`. SQL, forbindelser, mapping og transaktioner ligger i SQLite-implementeringerne.
+
+**Valgfrit:** Flyt omdøbning af en spiller til `Services/PlayerService.cs`. Giv servicen et `IPlayerRepository` gennem constructoren, og opret den i `Program.cs`.
 
 </div>
 
@@ -6508,7 +6508,7 @@ layout: default
 
 </div>
 
-- Kør de samme scenarier før og efter refactoringen. Vis resultatet i konsollen, og brug DB Browser til at kontrollere de gemte ændringer.
+Brug to friske kopier af den udleverede `RealmQuest.db`: én til kørslen før refaktoreringen og én til kørslen efter. Kør de samme scenarier på begge kopier, så de starter med samme `Quantity` og `Gold`. Sammenlign konsoloutputtet, og åbn de databasefiler, programmerne faktisk brugte, i DB Browser.
 
 <div class="grid grid-cols-2 gap-3 mt-2 items-start">
 
