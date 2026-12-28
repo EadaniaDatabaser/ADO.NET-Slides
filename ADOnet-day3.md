@@ -333,16 +333,12 @@ layout: default
 
 </div>
 
-- `DbContext` er vores adgang til databasen. Den ved, hvilken fil vi bruger, og hvilke typer EF Core kan hente som objekter.
+<div class="grid grid-cols-[1.65fr_1fr] gap-3 items-start">
+<div class="min-w-0 [&_.slidev-code]:text-[11px] [&_.slidev-code]:leading-[14px]">
 
-<div class="grid grid-cols-[1.5fr_1fr] gap-3 mt-2 items-start text-sm">
-
-<div class="min-w-0 [&_.slidev-code]:text-[11px] [&_.slidev-code]:leading-tight">
-
-```csharp {all|4-6|11-12,15|13-14,16-20}
+```csharp {all|5|10-11,14|12-13,15-18}
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-
 public class RealmQuestContext : DbContext
 {
     public DbSet<Player> Player => Set<Player>();
@@ -358,36 +354,30 @@ public class RealmQuestContext : DbContext
             Mode = SqliteOpenMode.ReadWrite,
             ForeignKeys = true
         };
-
         options.UseSqlite(builder.ToString());
     }
 }
 ```
 
 </div>
+<div class="grid gap-1 text-xs leading-tight">
+<div v-click="1" class="rounded border border-teal-400/60 bg-teal-900/20 px-2 py-1">
 
-<div class="grid gap-2">
-
-<div v-click="1" class="bg-teal-900/20 border border-teal-400/60 rounded-lg p-2">
-
-- `Player` er et `DbSet<Player>`. Her svarer det til tabellen `Player`: Vi spørger efter rækker og får `Player`-objekter tilbage.
+- `DbSet<Player>` giver adgang til tabellen `Player`.
 
 </div>
+<div v-click="2" class="rounded border border-purple-400/60 bg-purple-900/20 px-2 py-1">
 
-<div v-click="2" class="bg-purple-900/20 border border-purple-400/60 rounded-lg p-2">
-
-- `Path.Combine` bygger stien til `RealmQuest.db` ved siden af programmet. Vi giver stien til `DataSource`.
-
-</div>
-<div v-click="3" class="bg-blue-900/20 border border-blue-400/60 rounded-lg p-2">
-
-- `ReadWrite` åbner en eksisterende fil til læsning og skrivning. `ReadOnly` giver læseadgang, og `ReadWriteCreate` kan også oprette filen.
-- `ForeignKeys = true` aktiverer kontrol af foreign keys. `UseSqlite` får den færdige connection string.
+- `DataSource` peger på `RealmQuest.db` ved siden af programmet.
 
 </div>
+<div v-click="3" class="rounded border border-blue-400/60 bg-blue-900/20 px-2 py-1">
+
+- `ReadWrite` åbner en eksisterende fil. `ReadOnly` giver læseadgang, og `ReadWriteCreate` kan oprette filen.
+- `ForeignKeys = true` aktiverer kontrol af foreign keys.
 
 </div>
-
+</div>
 </div>
 
 ---
@@ -1447,7 +1437,7 @@ layout: default
 
 # Samme kaldested, to måder at hente data på
 
-```mermaid {scale: 0.75}
+```mermaid {scale: 0.8}
 classDiagram
     direction LR
     class IPlayerRepository {
@@ -1461,9 +1451,9 @@ classDiagram
     SqlitePlayerRepository ..> SqliteConnection
 ```
 
-- Ved opstart vælger vi implementationen. Koden, der arbejder med spillerne, kalder kun `IPlayerRepository`.
-- `SqlitePlayerRepository` bruger en ADO.NET-forbindelse direkte. `EfPlayerRepository` bruger `RealmQuestContext`, som arver fra EF Cores `DbContext`.
-- `DbSet` tilbyder opslag og registrering af ændringer. `DbContext` samler ændringer til én gemning, som en **Unit of Work**. Vores repository skjuler den konkrete dataadgang for programmet.
+- Programmet kalder `IPlayerRepository`. Ved opstart vælger vi implementationen.
+- ADO.NET bruger `SqliteConnection` direkte. EF Core bruger `RealmQuestContext`.
+- `DbSet` giver adgang til data. `DbContext` samler ændringer til én gemning som en **Unit of Work**.
 
 ---
 layout: default
@@ -1508,16 +1498,20 @@ layout: default
 
 # Øvelse 1 · Bevar adfærden fra dag 2
 
+<div class="text-sm [&_td]:py-1 [&_th]:py-1">
+
 | Metode | Hvad skal EF Core-versionen gøre? |
 | --- | --- |
-| `GetAllPlayers` | Hent spillerne i samme rækkefølge som i ADO.NET-versionen. |
-| `GetPlayerById` | Hent én spiller. Returnér `null` ved ukendt ID. |
-| `GetPlayerWithCharacters` | Hent spilleren med tilhørende karakterer. |
-| `CreatePlayer` | `Add` registrerer en indsættelse. Kald `SaveChanges()`, og læs det genererede `PlayerID` på objektet. |
-| `UpdatePlayer` | Find spilleren, overfør de felter, dag 2-versionen ændrer, og gem. |
-| `DeletePlayer` | Find spilleren. `Remove` registrerer en sletning. Kald `SaveChanges()`. Returnér `false` ved ukendt ID. |
+| `GetAllPlayers` | Bevar rækkefølgen fra ADO.NET-versionen. |
+| `GetPlayerById` | Hent én spiller eller returnér `null`. |
+| `GetPlayerWithCharacters` | Hent spilleren med karaktererne. |
+| `CreatePlayer` | Registrér med `Add`, gem, og aflæs det nye `PlayerID`. |
+| `UpdatePlayer` | Find spilleren, overfør `Username` og `Email`, og gem. |
+| `DeletePlayer` | Registrér med `Remove`, og gem. Ukendt ID giver `false`. |
 
-- Brug en ny testspiller til at kontrollere oprettelse og sletning. Kør de samme scenarier med begge implementationer.
+</div>
+
+- `SaveChanges()` udfører ændringerne. Test oprettelse og sletning med en testspiller i begge implementationer.
 
 ---
 layout: default
@@ -1631,7 +1625,7 @@ I C# bruger vi samlingen til at gå fra én spiller til flere karakterer.
 </div>
 </div>
 
-- Fremmednøglen i SQLite giver EF Core information nok til at udlede én-til-mange-relationen, når modellen genereres.
+- En foreign key i SQLite giver EF Core information nok til at udlede én-til-mange-relationen, når modellen genereres.
 
 ---
 layout: default
@@ -1748,7 +1742,7 @@ public virtual Player Player { get; set; } = null!;
 </div>
 </div>
 
-- `PlayerId` indeholder fremmednøglen. `Player` og `Characters` er navigation properties på hver sin side af relationen.
+- `PlayerId` er foreign key. `Player` og `Characters` er navigation properties på hver sin side af relationen.
 
 ---
 layout: default
@@ -1774,7 +1768,7 @@ entity.HasOne(d => d.Player).WithMany(p => p.Characters)
 </div>
 <div v-click="2">
 
-- `HasOne` og `WithMany` beskriver den samme én-til-mange-relation, vi skrev manuelt. `HasForeignKey` udpeger fremmednøglen på `Character`.
+- `HasOne` og `WithMany` beskriver den samme én-til-mange-relation, vi skrev manuelt. `HasForeignKey` udpeger den foreign key, der bruges på `Character`.
 
 </div>
 
@@ -2098,7 +2092,7 @@ context.Movie.Add(movie);
 context.SaveChanges();
 ```
 
-- EF Core indsætter både instruktøren og filmen og sætter filmens fremmednøgle. SQLite har nu en rigtig filmrække, vi skal bevare.
+- EF Core indsætter både instruktøren og filmen og sætter filmens foreign key. SQLite har nu en rigtig filmrække, vi skal bevare.
 
 ---
 layout: default
@@ -2407,28 +2401,82 @@ layout: section
 
 # Perspektivering
 
-Databasevalg til jeres kommende projekter
+Databasernes muligheder, datamodeller og større systemer
+
+---
+layout: default
+clicks: 4
+---
+
+# Hvordan finder SQLite Embers karakterer?
+
+```sql
+SELECT Name FROM Character WHERE PlayerID = 1;
+```
+
+- SQL beskriver, hvilke data vi vil have. SQLite vælger, hvordan opslaget udføres.
+
+<CharacterIndexDiagram mode="scan" :step="$clicks" />
+
+<div class="text-sm">
+
+- **Table scan:** Uden et egnet index kan SQLite undersøge hele tabellen. Hvor meget arbejde bliver det ved en million rækker? Rækkefølgen her er konstrueret for at vise opslaget.
+
+</div>
+
+---
+layout: default
+clicks: 2
+---
+
+# Hvordan hjælper et index på PlayerID?
+
+- Et **index** er adskilt fra tabellen. Hver entry her har en værdi af `PlayerID` og en henvisning til én række.
+
+<CharacterIndexDiagram mode="index" :step="$clicks" />
+
+<div class="text-sm">
+
+- SQLite kan navigere gennem indexets **B-tree** til `PlayerID = 1` og følge matchene til Arin, Bera og Cato. Figuren viser de sorterede entries i forenklet form.
+
+</div>
 
 ---
 layout: default
 ---
 
-# Indexes · Find en spillers karakterer
+# Hvem håndterer indexet?
 
-- Vi slår ofte op på `Character.PlayerID`. Uden et egnet index kan SQLite være nødt til at gennemgå hele tabellen.
+<div class="grid grid-cols-2 gap-3 items-start text-sm">
+<div>
+
+**Vi vælger ud fra vores opslag**
 
 ```sql
-CREATE INDEX IX_Character_PlayerID ON Character (PlayerID);
-
-EXPLAIN QUERY PLAN
-SELECT Name FROM Character WHERE PlayerID = 1;
+CREATE INDEX IX_Character_PlayerID
+ON Character(PlayerID);
 ```
 
-| Uden index | Med index |
-| --- | --- |
-| `SCAN Character` | `SEARCH Character USING INDEX IX_Character_PlayerID (PlayerID=?)` |
+- SQL-opslaget og C#-koden kan bruges som før.
 
-- Et index bruger plads og skal holdes ajour, når data ændres. Vælg indexes ud fra de opslag, programmet faktisk laver.
+</div>
+<div>
+
+**SQLite vedligeholder strukturen**
+
+- SQLite bygger indexet, holder det ajour og vælger, om opslaget skal bruge det.
+- På en kopi af RealmQuest viste `EXPLAIN QUERY PLAN` først `SCAN Character` og derefter `SEARCH Character USING INDEX IX_Character_PlayerID`.
+
+</div>
+</div>
+
+<div class="text-sm">
+
+- `INTEGER PRIMARY KEY` giver effektiv adgang. SQLite opretter normalt indexes til `UNIQUE`, mens en foreign key alene ikke opretter et index på den refererende kolonne.
+- Ved Code First kan EF Core definere foreign key-indexes via conventions og oprette dem med migrations. Vi kan også vælge flere med Fluent API.
+- Relevante opslag kan blive hurtigere. Indexes bruger plads og koster arbejde, når vi skriver data.
+
+</div>
 
 ---
 layout: default
@@ -2436,132 +2484,445 @@ layout: default
 
 # Views · Giv questopslaget et navn
 
-- Flere dele af RealmQuest skal vise status og titel på en karakters quests. Et **view** giver den fælles forespørgsel et navn.
+- Questoversigten og spillerprofilen skal begge vise titel og status. Vi har allerede skrevet den JOIN, der kombinerer de to tabeller.
+
+<RelationalFeatureDiagram mode="view" />
+
+- Et **view** gemmer forespørgslen. Hvis vi gemmer `Completed` for `Q002` i `CharacterQuest`, viser næste opslag i viewet den nye status. Vi skal kun ændre data i den underliggende tabel.
+
+---
+layout: default
+---
+
+# Samme questopslag fra flere steder
+
+<div class="grid grid-cols-2 gap-3 items-start text-sm">
+<div>
+
+**Definér viewet én gang**
 
 ```sql
 CREATE VIEW CharacterQuestSummary AS
 SELECT cq.CharacterID, q.Title, cq.Status
 FROM CharacterQuest AS cq
 JOIN Quest AS q ON q.QuestCode = cq.QuestCode;
+```
 
+</div>
+<div>
+
+**Brug det til Arins questliste**
+
+```sql
 SELECT Title, Status
 FROM CharacterQuestSummary
 WHERE CharacterID = 1;
 ```
 
-- Et almindeligt SQLite-view gemmer definitionen af forespørgslen. Når vi læser fra det, henter SQLite resultatet fra de underliggende tabeller.
-
----
-layout: default
----
-
-# Triggers og Stored Procedures
-
-| | Trigger | Stored Procedure |
-| --- | --- | --- |
-| Hvornår kører den? | Automatisk ved fx en `UPDATE`. | Når programmet kalder den, fx med `CALL` i PostgreSQL. |
-| Eksempel | Når en queststatus ændres, gemmer databasen ændringen i en historiktabel. | Programmet beder databasen om at udføre et sæt gemte operationer. |
-
-- En trigger kan køre, uanset hvilken applikation der ændrer tabellen. Derfor kan man være nødt til at kigge i databasen for at forstå hele virkningen af en `UPDATE`.
-- SQLite har triggers. PostgreSQL har også traditionelle stored procedures. Funktionerne afhænger af det DBMS, vi vælger.
-
----
-layout: default
----
-
-# NoSQL · Hvordan gemmer vi Ember og Arin?
-
-<div class="grid grid-cols-2 gap-3 mt-2 items-start text-sm">
-<div>
-
-**Relationel database**
-
-| PlayerID | Username |
+| Title | Status |
 | --- | --- |
-| 1 | Ember |
+| Forest Patrol | Completed |
+| Forest Rescue | InProgress |
 
-| CharacterID | PlayerID | Name |
-| --- | --- | --- |
-| 1 | 1 | Arin |
+</div>
+</div>
 
-Fremmednøglen forbinder karakteren med spilleren.
+- `CREATE VIEW` gemmer forespørgslen som en del af databaseskemaet. Begge dele af applikationen kan bruge den samme JOIN gennem viewets navn.
+- Et almindeligt SQLite-view giver genbrug af SQL. SQLite udfører stadig forespørgslen ved opslag, så et view giver i sig selv ingen garanti for bedre performance.
+
+---
+layout: default
+---
+
+# Triggers · Bevar Arins statushistorik
+
+- I den nuværende database overskriver et statusskift den gamle status. Forestil jer, at vi tilføjer en historiktabel, så vi kan se, at *Forest Rescue* gik fra `InProgress` til `Completed`.
+
+<RelationalFeatureDiagram mode="trigger" />
+
+- Programmet udfører sin `UPDATE`. SQLite aktiverer triggeren og skriver historikrækken, også hvis ændringen kommer fra et andet program.
+- Reglen kan dermed ligge ét sted i databasen. Det betyder også, at vi skal kende triggeren for at forstå alt, hvad en ændring gør.
+
+---
+layout: default
+---
+
+# Hvor skal reglen om statushistorik ligge?
+
+- `CREATE TRIGGER` gemmer reglen i databaseskemaet. Her har vi først tilføjet historiktabellen `QuestStatusHistory`.
+
+<div class="grid grid-cols-[1.25fr_1fr] gap-3 items-start text-sm">
+<div class="min-w-0 [&_.slidev-code]:text-[12px]">
+
+```sql
+CREATE TRIGGER LogQuestStatus
+AFTER UPDATE OF Status ON CharacterQuest
+FOR EACH ROW
+WHEN OLD.Status <> NEW.Status
+BEGIN
+    INSERT INTO QuestStatusHistory (
+        CharacterID, QuestCode, OldStatus, NewStatus
+    )
+    VALUES (
+        NEW.CharacterID, NEW.QuestCode,
+        OLD.Status, NEW.Status
+    );
+END;
+```
 
 </div>
 <div>
 
-**Document database · eksempel på et dokument**
+**I databasen · Trigger**
 
-```json
-{
-  "playerId": 1,
-  "username": "Ember",
-  "characters": [
-    { "characterId": 1, "name": "Arin" }
-  ]
-}
+- Alle programmer, der ændrer status i tabellen, får samme historik. Adfærden skal findes i databaseskemaet.
+
+**I C# · Applikationslogik**
+
+- Opdatering og logning er synlige i samme kode. Alle kaldesteder skal bruge den regel, og begge ændringer bør gemmes i samme transaction.
+
+</div>
+</div>
+
+- Vælg ét sted med ansvar for den samme historikregel, så et statusskift logges én gang.
+
+---
+layout: default
+---
+
+# Stored Procedures · Hvor udføres salget?
+
+- På dag 2 stod salgskommandoerne i repositoriet. I et DBMS med Stored Procedures kan repositoriet kalde en procedure med de samme trin.
+
+<RelationalFeatureDiagram mode="procedure" />
+
+- Et view læses, en trigger aktiveres automatisk, og en procedure kaldes eksplicit. PostgreSQL har Stored Procedures. SQLite understøtter triggers og views.
+- Proceduren samler databasearbejdet. En transaction skal stadig sikre, at inventory og gold ændres sammen.
+
+---
+layout: default
+---
+
+# PostgreSQL · Kald en Stored Procedure
+
+<div class="grid grid-cols-[1.4fr_1fr] gap-3 items-start text-sm">
+<div class="min-w-0 [&_.slidev-code]:text-[12px]">
+
+```sql
+CREATE PROCEDURE SellItem(character_id int, item_id int)
+LANGUAGE plpgsql AS $$
+BEGIN
+    UPDATE CharacterItem SET Quantity = Quantity - 1
+    WHERE CharacterID = character_id
+      AND ItemID = item_id AND Quantity >= 2;
+    IF NOT FOUND THEN
+        RAISE EXCEPTION 'Item cannot be sold';
+    END IF;
+
+    UPDATE Character
+    SET Gold = Gold + (
+        SELECT SellPrice FROM ItemType WHERE ItemID = item_id
+    )
+    WHERE CharacterID = character_id;
+END;
+$$;
 ```
 
-Et dokument kan være praktisk, hvis dataene ofte læses som én samlet profil.
+</div>
+<div>
+
+- `CREATE PROCEDURE` gemmer koden i PostgreSQL. Her bruger eksemplet de kendte RealmQuest-tabeller og forudsætter deres foreign keys.
+- Programmet kalder proceduren med et karakter-ID og et item-ID.
+
+```sql
+BEGIN;
+CALL SellItem(1, 1);
+COMMIT;
+```
+
+- Hvis salget fejler, rulles transactionen tilbage med `ROLLBACK`.
 
 </div>
 </div>
-
-- **NoSQL** dækker flere databasetyper. En document database gemmer strukturerede dokumenter. En key-value store slår en værdi op ved hjælp af en nøgle.
 
 ---
 layout: default
 ---
 
-# SQLite i programmet eller en databaseserver?
+# Tabeller passer til RealmQuest. Hvad passer til andre behov?
 
-<div class="grid grid-cols-2 gap-3 mt-3 items-start text-sm">
-<div class="rounded border border-purple-400/60 bg-purple-900/20 p-3">
+- Gennem forløbet har vi organiseret data i tabeller og brugt SQL til at kombinere dem. Det passer fx til inventory, hvor spillere kan have mange items, og det samme item kan findes hos mange spillere.
+- Andre opgaver har andre adgangsmønstre. Hvilket af de her opslag laver programmet oftest?
 
-**Embedded · SQLite**
+| Behov i spillet | En datamodel, der passer til opslaget |
+| --- | --- |
+| Vis hele spillerprofilen med karakterer | **Document** · læs en samlet profil. |
+| Find en session, når vi kender dens nøgle | **Key-value** · slå nøglen op og få værdien. |
+| Find venner gennem flere forbindelser | **Graph** · følg relationer mellem spillere. |
 
-`Spil med SQLite → lokal databasefil`
-
-SQLite kører i samme proces som spillet. Filen kan fx gemme spillets lokale profiler og savegames.
-
-</div>
-<div class="rounded border border-blue-400/60 bg-blue-900/20 p-3">
-
-**Client-server · fx PostgreSQL**
-
-`Applikation → netværksforbindelse → databaseserver`
-
-DBMS'et kører som en separat proces og kan betjene flere forbindelser til fælles data.
-
-</div>
-</div>
-
-- Både ADO.NET og EF Core bruger providers. Når vi skifter DBMS, skal vi også kontrollere skema, datatyper, SQL og flytning af data.
+- **NoSQL** er en samlebetegnelse for flere databasetyper. De tre næste eksempler viser, hvad vi får ud af at organisere data forskelligt.
 
 ---
 layout: default
 ---
 
-# Hvem gemmer data i spillet?
+# Document · Hent hele Embers profil
 
-| | Singleplayer | Multiplayer |
+- Profilskærmen viser næsten altid Ember sammen med Arin, Bera og Cato. En document database som MongoDB kan gemme dem som ét dokument med indlejrede karakterer.
+
+<AlternativeDataDiagram mode="document" />
+
+- En samlet profil kan læses direkte. Hvis vi ofte søger efter eller ændrer karakterer på tværs af spillere, skal vi også designe og indeksere til de opslag. Så kan separate dokumenter eller tabeller passe bedre.
+
+---
+layout: default
+---
+
+# Key-value · Find den session, vi allerede kender
+
+- Spilserveren kender nøglen `session:ember`. Den skal bruge sessionens spiller-ID og det område, spilleren befinder sig i.
+
+<AlternativeDataDiagram mode="key-value" />
+
+- Tænk på et `Dictionary`: En kendt nøgle giver en værdi. Når en key-value store kører på en server, kan flere programmer eller maskiner slå op i den samme samling over netværket.
+- En key-value store kan gemme værdier på disk. I Redis afhænger persistence af opsætningen. Vil vi finde alle sessioner i **Forest**, skal vi organisere data til det opslag.
+
+---
+layout: default
+---
+
+# Graph · Hvem er forbundet gennem fælles venner?
+
+- Venneforslag skal finde spillere to forbindelser væk. Vi følger relationerne fra Ember via Frost til Moon.
+
+<AlternativeDataDiagram mode="graph" />
+
+- I en graph database som Neo4j er spillere **nodes**, og venskaber er **relationships**. Databasen er designet til at følge dem direkte fra node til node, fx **Ember → Frost → Moon**.
+- I en relationel database kan vi også finde venner gennem flere led, fx med en forbindelsestabel og JOINs. Graph-modellen er især relevant, når den type opslag fylder meget i applikationen.
+
+---
+layout: default
+---
+
+# Hvilke opslag skal jeres database gøre nemme?
+
+| Datamodel | Organiserer data som | Kan passe til |
 | --- | --- | --- |
-| **Placering** | Lokal fil, fx SQLite. | **Game Client → Game Server/API → Database.** |
-| **Salg af et item** | Spillet ændrer inventory og gold og gemmer lokalt. | Serveren kontrollerer ejerskab og antal og gemmer ændringerne til inventory og gold samlet. |
+| **Relational** | Tabeller, rækker og nøgler | Kombinér spillere, inventory og itempriser på flere måder. |
+| **Document** | Dokumenter med felter og indlejrede værdier | Hent en hel spillerprofil samlet. |
+| **Key-value** | Nøgler med tilhørende værdier | Find sessionen for en kendt nøgle. |
+| **Graph** | Nodes og relationships | Følg venskaber gennem flere led. |
 
-- Serveren håndhæver spillets regler og holder adgang til databasen og dens credentials på serversiden.
-- I MonoGame kan vi indlæse data, når en spiller eller et level åbnes, bruge objekter i hukommelsen under spillet og gemme ved fx et salg eller et checkpoint. Det holder opslag og gemning ude af det normale arbejde i `Update` og `Draw`.
+- Valget afhænger af dataene og de vigtigste opslag. Struktur, constraints og transactions afhænger af det konkrete DBMS.
 
 ---
 layout: default
 ---
 
-# Hvad har jeres projekt brug for?
+# Embedded Database · SQLite ligger i applikationen
 
-```text
-Krav → Datamodel → Databaseskema → SQL → Data Access → Applikation
+- Når RealmQuest henter en spiller, går kaldet gennem vores repository, videre til ADO.NET eller EF Core og derfra til SQLite.
+
+<DatabaseArchitectureDiagram mode="embedded" />
+
+- SQLite Engine kører i applikationens proces og håndterer SQL, constraints og transactions. Engine læser og skriver `RealmQuest.db` på disken. Det kræver ingen separat databaseserver.
+
+---
+layout: default
+---
+
+# Client-server Database · DBMS'et får sin egen proces
+
+<DatabaseArchitectureDiagram mode="server" />
+
+- PostgreSQL håndterer databasefilerne. Applikationen sender forespørgsler gennem en forbindelse. Processerne kan køre på samme computer eller på forskellige computere.
+- ADO.NET og EF Core bruger providers. Ved et skift fra SQLite skal vi også kontrollere connection string, SQL, datatyper og skema.
+
+---
+layout: default
+---
+
+# Flere applikationer · ét fælles datasæt
+
+- Forestil jer et RealmQuest-administrationsværktøj og andre interne programmer, der skal læse og opdatere fælles profiler.
+
+<DatabaseArchitectureDiagram mode="shared" />
+
+- Databaseserveren håndterer forbindelserne. Transactions og constraints gælder fortsat, når flere arbejder med de samme data. SQLite kan også håndtere flere forbindelser. Her er forskellen, at et separat DBMS modtager forespørgslerne.
+
+---
+layout: default
+---
+
+# Singleplayer · Hvornår læser og gemmer spillet?
+
+<DatabaseArchitectureDiagram mode="runtime" />
+
+- Ved karaktervalg indlæser MonoGame fx inventory, gold og questforløb. Under `Update` og `Draw` arbejder spillet med C#-objekter i hukommelsen.
+- Ved fx et item-salg eller et checkpoint gemmer vi via repositoryet. Game Loop behøver derfor ingen databaseoperation for hver frame.
+
+---
+layout: default
+---
+
+# Multiplayer · Hvem kontrollerer salget?
+
+- Tænk, hvis hver Game Client selv kunne opdatere sit inventory og gold i den fælles database. Hvem kontrollerer, at spilleren ejer det item, der bliver solgt?
+
+<DatabaseArchitectureDiagram mode="direct" />
+
+- Klienterne får direkte databaseadgang og skal håndtere credentials. En ændret klient med skriverettigheder kan forsøge at gå uden om de regler, der kun ligger i klientkoden. Constraints og transactions dækker ikke nødvendigvis alle spillets regler.
+
+---
+layout: default
+---
+
+# Multiplayer · Game Server håndhæver reglerne
+
+<DatabaseArchitectureDiagram mode="game-server" />
+
+- Klienten anmoder om `SellItem(itemId)`. Serveren identificerer spilleren, kontrollerer ejerskab og antal og finder salgsprisen.
+- Serverens repository gemmer inventory og gold i én transaction og returnerer udfaldet. Databaseadgang og credentials bliver på serversiden. Game Server kan også bruge SQLite, hvis projektet passer til det.
+
+---
+layout: section
+---
+
+# Øvelse 2 · Achievement System
+
+Code First og migrations
+
+<div class="mx-auto mt-4 max-w-[640px] text-base">
+
+Byg et lille achievement-system som en .NET 10-konsolapplikation med EF Core 10 og SQLite. En spiller kan opnå flere achievements, men kun hvert achievement én gang. Gem også tidspunktet.
+
+1. **Opret databasen** ud fra den logiske datamodel med Code First.
+2. **Gem eksempeldata**, og vis, hvem der har opnået hvilke achievements.
+3. **Tilføj points** med en migration, og kontrollér, at de gamle data stadig findes.
+4. **Beregn og vis** spillernes samlede score med LINQ.
+
+</div>
+
+---
+layout: default
+---
+
+# Øvelse 2 · Del 1 · Opret databasen
+
+<AchievementExerciseDiagram mode="model" />
+
+- `PlayerAchievement` forbinder `Player` og `Achievement` i en many-to-many-relation. De to ID’er udgør tilsammen dens primary key.
+- Installér `Microsoft.EntityFrameworkCore.Sqlite` og `Microsoft.EntityFrameworkCore.Tools` i version 10. Implementér klasser, navigation properties og en `DbContext` med den sammensatte nøgle.
+- Generér og anvend `InitialCreate`. Kontrollér de tre tabeller, primary keys og foreign keys i DB Browser.
+
+---
+layout: default
+---
+
+# Øvelse 2 · Del 2 · Gem eksempeldata
+
+<div class="grid grid-cols-2 gap-3 items-start text-sm">
+<div class="border-l-2 border-purple-400 pl-3">
+
+**Achievement · kataloget**
+
+| Achievement | Description |
+| --- | --- |
+| First Steps | Complete the tutorial |
+| Treasure Hunter | Find a hidden treasure |
+| Dragon Slayer | Defeat a dragon |
+| Explorer | Discover five areas |
+
+</div>
+<div class="border-l-2 border-teal-400 pl-3">
+
+**PlayerAchievement · hvem har opnået hvad?**
+
+| Player | Opnåede achievements |
+| --- | --- |
+| Ember | First Steps, Treasure Hunter, Dragon Slayer |
+| Frost | First Steps, Explorer |
+| Shadow | First Steps |
+
+</div>
+</div>
+
+- Opret de tre spillere, fire achievements og seks forbindelser i EF Core. Vælg selv værdier til `UnlockedAt`.
+- Knyt hver `PlayerAchievement` til de `Player`- og `Achievement`-objekter, I har oprettet, via navigation properties. Fx forbinder én post **Ember** med **First Steps**.
+- Kald `SaveChanges()`. EF Core bruger de ID’er, databasen tildeler, til at gemme forbindelserne.
+
+---
+layout: default
+---
+
+# Øvelse 2 · Del 2 · Kontrollér data med LINQ
+
+| Forespørgsel | Forventet resultat |
+| --- | --- |
+| Hvilke achievements har Ember opnået? | First Steps, Treasure Hunter og Dragon Slayer |
+| Hvem har opnået First Steps? | Ember, Frost og Shadow |
+| Hvor mange achievements har hver spiller? | Ember: 3 · Frost: 2 · Shadow: 1 |
+
+- Brug navigation properties og vælg selv, om du vil hente relaterede objekter med `Include` og `ThenInclude` eller forme resultatet med `Select`.
+
+---
+layout: default
+---
+
+# Øvelse 2 · Del 3 · Tilføj achievement points
+
+- Hvert achievement skal have et heltal som pointværdi. Udvid den eksisterende database og bevar alle rækker.
+
+<AchievementExerciseDiagram mode="migration" />
+
+- Tilføj `Points` i C# og generér en migration. Undersøg, hvad der giver eksisterende rækker en gyldig værdi i den nye `NOT NULL`-kolonne. `0` er acceptabel som midlertidig værdi.
+- Anvend migrationen. Kontrollér kolonnen i DB Browser, og tjek, at de tre spillere, fire achievements og seks forbindelser stadig findes.
+
+---
+layout: default
+---
+
+# Øvelse 2 · Del 4 · Beregn hver spillers score
+
+<div class="grid grid-cols-2 gap-3 items-start text-sm">
+<div>
+
+| Achievement | Points |
+| --- | ---: |
+| First Steps | 10 |
+| Treasure Hunter | 25 |
+| Dragon Slayer | 100 |
+| Explorer | 50 |
+
+</div>
+<div>
+
+| Player | Forventet score |
+| --- | ---: |
+| Ember | 135 |
+| Frost | 60 |
+| Shadow | 10 |
+
+</div>
+</div>
+
+- Opdatér pointværdierne med EF Core. Beregn summen for hver spiller med LINQ, og sortér efter score i faldende rækkefølge.
+- Scoren er en beregnet værdi og skal kun vises. Kør til sidst de tre oprindelige forespørgsler igen.
+
+---
+layout: default
+---
+
+# Øvelse 2 · Ekstraopgave · Scaffolding
+
+<AchievementExerciseDiagram mode="scaffolding" />
+
+- Scaffold den færdige SQLite-database i et separat konsolprojekt, så de oprindelige klasser bevares.
+- Vælg det separate projekt som **Default project** i Package Manager Console. Installér `Microsoft.EntityFrameworkCore.Sqlite` og `Microsoft.EntityFrameworkCore.Tools` i samme EF Core 10-version. `Tools` trækker `Design` med som afhængighed.
+- Brug filnavnet, hvis `Achievements.db` ligger i værktøjets arbejdsmappe. Ellers angiv stien til filen.
+
+```powershell
+Scaffold-DbContext "Data Source=Achievements.db" Microsoft.EntityFrameworkCore.Sqlite -OutputDir Models
 ```
 
-- Hvilke data skal overleve, når programmet lukker? Skal data gemmes lokalt eller deles mellem spillere?
-- Hvordan skal data modelleres, og hvornår skal de indlæses og gemmes? Hvilke ændringer skal lykkes samlet i en transaction?
-- Vil I styre SQL og mapping direkte med **ADO.NET**, eller lade **EF Core** generere SQL og mappe objekter? Hvilke konkrete opslag eller ændringer er afgørende for valget?
-- Hvordan kan et repository holde valget af dataadgang ude af resten af applikationen?
+- Sammenlign den genererede model med jeres egen. Find den sammensatte nøgle, navigation properties og mappingen i `OnModelCreating`.
